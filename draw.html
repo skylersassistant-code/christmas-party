@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Christmas Party — Live Drawing</title>
+<title>🎄 Christmas Party — Live Drawing</title>
 <style>
 /* ============ Theme: dark, projector/TV friendly, large type ============ */
 :root{
   --bg:#0a0f1a; --panel:#121a2c; --panel2:#0d1524; --line:#243352;
   --text:#eaf0fb; --muted:#9dabc7; --faint:#6b7994;
   --gold:#f6c453; --gold2:#ffdf9e; --green:#43d68b; --red:#ff7a7a; --blue:#6ea8fe;
+  /* v3 Christmas palette: deep pine, cranberry, warm gold, snow white */
+  --pine:#0e3b2e; --pine-deep:#0a2c22; --cranberry:#c0392b; --snow:#f7fafc; --gold-warm:#d4af37;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 html,body{height:100%;}
@@ -26,10 +28,13 @@ button:disabled{cursor:not-allowed; opacity:.45;}
 /* ---------- header ---------- */
 header{
   display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px;
-  padding:14px 22px; background:var(--panel2); border-bottom:1px solid var(--line);
+  padding:14px 22px; border-bottom:1px solid var(--line);
+  background:linear-gradient(115deg, var(--pine) 0%, #10312a 38%, var(--panel2) 100%);
 }
-.brand{font-size:24px; font-weight:800; letter-spacing:.2px; white-space:nowrap;}
-.brand small{display:block; font-size:13px; font-weight:500; color:var(--muted); letter-spacing:.6px; text-transform:uppercase;}
+.logo-chip{background:#fff; border-radius:12px; padding:7px 9px; display:flex; align-items:center; flex:none; box-shadow:0 2px 12px rgba(0,0,0,.45);}
+.logo-chip img{height:62px; width:auto; display:block;}
+.brand{font-size:24px; font-weight:800; letter-spacing:.2px; white-space:nowrap; color:var(--snow); text-shadow:0 1px 10px rgba(0,0,0,.5);}
+.brand small{display:block; font-size:13px; font-weight:500; color:#9fd6b4; letter-spacing:.6px; text-transform:uppercase;}
 .tabs{display:flex; gap:8px; flex-wrap:wrap;}
 .tabs button{
   background:transparent; color:var(--muted); border:1px solid var(--line);
@@ -39,6 +44,26 @@ header{
 .hstats{margin-left:auto; display:flex; gap:18px; flex-wrap:wrap; font-size:15px; color:var(--muted);}
 .hstats b{color:var(--text); font-size:17px;}
 .hstats .saved{color:var(--green);}
+
+/* ---------- Christmas garland + snowfall ---------- */
+.garland{
+  height:10px; flex:none; background-color:var(--pine-deep);
+  background-image:
+    radial-gradient(circle 2.5px at 10px 5px, #ff8a80 99%, transparent 100%),
+    radial-gradient(circle 2.5px at 30px 5px, #ffd166 99%, transparent 100%),
+    radial-gradient(circle 2.5px at 50px 5px, #8ee6b0 99%, transparent 100%),
+    radial-gradient(circle 2.5px at 70px 5px, #90caf9 99%, transparent 100%);
+  background-size:80px 10px; background-repeat:repeat-x;
+  border-bottom:1px solid rgba(212,175,55,.28);
+}
+#snowfall{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;}
+#snowfall i{
+  position:absolute; top:-12px; display:block; border-radius:50%;
+  background:var(--snow);
+  animation-name:snow-fall; animation-timing-function:linear; animation-iteration-count:infinite;
+}
+@keyframes snow-fall{ from{transform:translate3d(0,-12px,0);} to{transform:translate3d(16px,110vh,0);} }
+@media (prefers-reduced-motion: reduce){ #snowfall{display:none;} }
 
 /* ---------- layout ---------- */
 main{flex:1; padding:18px 22px; width:100%; max-width:1760px; margin:0 auto;}
@@ -210,15 +235,71 @@ footer .spacer{flex:1;}
 #toast.show{opacity:1;}
 #toast.err{border-color:var(--red); color:#ffc9c9;}
 .empty-note{color:var(--muted); font-size:17px; padding:30px 10px; text-align:center;}
+
+/* ---------- Guests roster (v3) ---------- */
+.roster-hero{display:flex; flex-wrap:wrap; gap:14px 28px; align-items:center; justify-content:space-between; margin-bottom:16px;}
+.roster-counter{font-size:clamp(40px,5.5vw,68px); font-weight:800; color:var(--gold); line-height:1.05; letter-spacing:.3px;}
+.roster-counter.reached{color:var(--green);}
+.roster-sub{font-size:16px; color:var(--muted); margin-top:6px;}
+.roster-chips{display:flex; gap:10px; flex-wrap:wrap;}
+.rchip{padding:10px 18px; border-radius:999px; font-size:18px; font-weight:700; border:1px solid var(--line); background:var(--panel2); color:var(--muted);}
+.rchip.yes{color:var(--green); border-color:rgba(67,214,139,.45);}
+.rchip b{font-size:21px;}
+.r-row{display:flex; justify-content:space-between; gap:10px; align-items:baseline; padding:8px 6px; border-bottom:1px solid var(--line); font-size:17px;}
+.r-row:last-child{border-bottom:none;}
+.r-row .r-mark{min-width:24px; font-weight:800;}
+.r-row.entered .r-mark{color:var(--green);}
+.r-row.notyet .r-mark{color:var(--faint);}
+.r-row.notyet .r-name{color:var(--muted);}
+.r-row .r-name{flex:1;}
+.r-row .r-tag{font-size:12.5px; color:var(--faint); font-weight:700; white-space:nowrap;}
+.r-row .r-reason{font-size:13px; color:var(--muted);}
+.r-badge{font-size:12px; font-weight:800; padding:3px 10px; border-radius:999px; white-space:nowrap;}
+.r-badge.notcounted{color:#ffc9c9; background:rgba(255,122,122,.13); border:1px solid rgba(255,122,122,.5);}
+.r-badge.counted{color:var(--gold2); background:rgba(246,196,83,.12); border:1px solid rgba(246,196,83,.45);}
+
+/* ---------- Gift round: give-panel (v3) ---------- */
+.person-btn.selected{border-color:var(--gold); background:rgba(246,196,83,.13); box-shadow:0 0 0 1px rgba(246,196,83,.4);}
+.give-panel{display:flex; flex-direction:column; gap:12px; align-items:center; width:100%;}
+.give-title{font-size:clamp(26px,3.4vw,44px); font-weight:800; color:var(--gold); text-align:center;}
+.give-group{width:100%; max-width:900px;}
+.give-group h4{font-size:14px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin:8px 0; text-align:left;}
+.give-btns{display:flex; flex-wrap:wrap; gap:8px;}
+.give-btns .mbtn{font-size:15.5px; padding:11px 14px; text-align:left;}
+.give-btns .mbtn.prize{border-color:rgba(212,175,55,.55);}
+.give-btns .mbtn.prize:hover{border-color:var(--gold);}
+.give-btns .gbadge{display:inline-block; margin-left:8px; font-size:11px; font-weight:800; color:var(--blue); text-transform:uppercase; letter-spacing:.4px; white-space:nowrap;}
+.give-btns .gleft{display:inline-block; margin-left:8px; font-size:12px; color:var(--muted); font-weight:600; white-space:nowrap;}
+
+/* ---------- Summary edit controls (v3) ---------- */
+.sum-ctrls{display:flex; gap:6px; margin-left:auto; flex:none; align-items:center;}
+.sbtn{background:var(--panel2); border:1px solid var(--line); color:var(--muted); border-radius:8px; padding:6px 11px; font-size:13.5px; font-weight:700; white-space:nowrap;}
+.sbtn:hover{border-color:var(--blue); color:var(--text);}
+.sbtn.gold{color:var(--gold);}
+.sbtn.gold:hover{border-color:var(--gold);}
+.sbtn.danger:hover{border-color:var(--red); color:var(--red);}
+.sum-item .s-who.out{color:var(--faint);}
+
+/* ---------- Guest picker modal (v3) ---------- */
+#picker-card{max-width:640px;}
+.picker-search{width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:12px 14px; font-size:17px; margin-bottom:10px;}
+.picker-search:focus{outline:2px solid var(--gold); outline-offset:1px;}
+.picker-row{display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:11px 14px; margin-bottom:6px; font-size:17px; font-weight:700;}
+.picker-row:hover:not(:disabled){border-color:var(--gold);}
+.picker-row .p-sub{font-size:13.5px; color:var(--muted); font-weight:500; white-space:nowrap;}
+.picker-row .pk-free{color:var(--green); font-weight:700;}
 </style>
 </head>
 <body>
 <noscript><p style="padding:30px;">This drawing screen needs JavaScript enabled.</p></noscript>
+<div id="snowfall" aria-hidden="true"><i style="left:3%;width:4px;height:4px;opacity:.18;animation-duration:16s;animation-delay:-1s;"></i><i style="left:12%;width:6px;height:6px;opacity:.25;animation-duration:13s;animation-delay:-6s;"></i><i style="left:21%;width:3px;height:3px;opacity:.30;animation-duration:18s;animation-delay:-3s;"></i><i style="left:31%;width:5px;height:5px;opacity:.20;animation-duration:15s;animation-delay:-9s;"></i><i style="left:42%;width:4px;height:4px;opacity:.28;animation-duration:12s;animation-delay:-5s;"></i><i style="left:53%;width:6px;height:6px;opacity:.16;animation-duration:17s;animation-delay:-11s;"></i><i style="left:63%;width:3px;height:3px;opacity:.32;animation-duration:14s;animation-delay:-7s;"></i><i style="left:74%;width:5px;height:5px;opacity:.22;animation-duration:19s;animation-delay:-4s;"></i><i style="left:85%;width:4px;height:4px;opacity:.26;animation-duration:13s;animation-delay:-10s;"></i><i style="left:94%;width:6px;height:6px;opacity:.19;animation-duration:16s;animation-delay:-2s;"></i></div>
 
 <header>
+  <div class="logo-chip"><img src="data:image/jpeg;base64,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" alt="Wente Plumbing and Fire Protection"></div>
   <div class="brand">🎄 Christmas Party <small>Live Drawing Screen</small></div>
   <nav class="tabs" id="tabs">
     <button data-action="phase" data-phase="lobby">Lobby</button>
+    <button data-action="phase" data-phase="guests">Guests</button>
     <button data-action="phase" data-phase="prizes">Prizes</button>
     <button data-action="phase" data-phase="gifts">Gift cards</button>
     <button data-action="phase" data-phase="summary">Summary</button>
@@ -226,10 +307,12 @@ footer .spacer{flex:1;}
   <div class="hstats">
     <span>Entries <b id="hs-entries">0</b></span>
     <span>Adults <b id="hs-adults">0</b></span>
-    <span>Items drawn <b id="hs-drawn">0/26</b></span>
-    <span>Cards given <b id="hs-cards">0/14</b></span>
+    <span>Entered <b id="hs-entered">0/40</b></span>
+    <span>Items drawn <b id="hs-drawn">0/25</b></span>
+    <span>Cards given <b id="hs-cards">0/15</b></span>
   </div>
 </header>
+<div class="garland" aria-hidden="true"></div>
 
 <main id="main">
   <!-- ============ LOBBY ============ -->
@@ -248,6 +331,32 @@ footer .spacer{flex:1;}
         <li>After all prizes: <b>Gift cards</b> tab — tap a name, or hit random.</li>
         <li>Mistake? <b>Undo last action</b> fixes it. <b>Reset all</b> starts over (asks first).</li>
       </ol>
+    </div>
+  </section>
+
+  <!-- ============ GUESTS ============ -->
+  <section class="phase" id="phase-guests">
+    <div class="panel roster-hero">
+      <div>
+        <div class="roster-counter" id="roster-counter">0 of 40 entered</div>
+        <div class="roster-sub" id="roster-sub"></div>
+      </div>
+      <div class="roster-chips" id="roster-chips"></div>
+    </div>
+    <div class="grid3">
+      <div class="panel">
+        <h3>On the list (<span id="roster-onlist-count">0/37</span>)</h3>
+        <div class="scroll" id="roster-onlist"></div>
+      </div>
+      <div class="panel">
+        <h3>Other names</h3>
+        <div class="scroll" id="roster-other"></div>
+      </div>
+      <div class="panel">
+        <h3>Duplicates &amp; excluded</h3>
+        <div class="scroll" id="roster-problems"></div>
+        <div class="roster-sub" style="margin-top:8px;">Rows badged <b style="color:var(--gold2);">counted</b> still count toward the total; everything else does not.</div>
+      </div>
     </div>
   </section>
 
@@ -297,9 +406,11 @@ footer .spacer{flex:1;}
         <div id="sum-undrawn"></div>
       </div>
       <div class="panel sum-sec">
-        <h3>Gift cards given</h3>
+        <h3>Gifts given</h3>
         <div id="sum-gifts"></div>
-        <h3 style="margin-top:18px;">Guests without a card</h3>
+        <h3 style="margin-top:18px;">Card stock</h3>
+        <div id="sum-stock"></div>
+        <h3 style="margin-top:18px;">Guests still waiting</h3>
         <div id="sum-nocard"></div>
       </div>
     </div>
@@ -350,6 +461,19 @@ footer .spacer{flex:1;}
   </div>
 </div>
 
+<!-- ============ GUEST PICKER MODAL ============ -->
+<div class="modal-backdrop" id="picker-modal" hidden>
+  <div class="modal" id="picker-card">
+    <h2 id="picker-title">Give to…</h2>
+    <p class="modal-help" id="picker-help"></p>
+    <input type="text" class="picker-search" id="picker-search" placeholder="Search guests by name…" autocomplete="off">
+    <div class="scroll" id="picker-list" style="max-height:46vh;"></div>
+    <div class="modal-row right">
+      <button class="mbtn" id="btn-picker-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status"></div>
 
 <script>
@@ -361,6 +485,7 @@ footer .spacer{flex:1;}
    CONFIG.drawKey, or "Refresh entries" gets no entries back.
    ===================================================================== */
 const CONFIG = {
+  expectedAdults: 40,  // adults expected at the party (37 on the list + 3 unknown guests)
   backendUrl: "https://script.google.com/macros/s/AKfycbwseHllz_-4oFZP1hk--HZudDqryVBrPaJ5R0_DYQMRIJyowcmnQjJm7lfq2KUO6VHc_w/exec",   // Apps Script /exec URL — filled at deploy time
   drawKey: "24b2074d956e7e1a971627069f6fdd9bc532400b9735cf45",      // secret query key for doGet — filled 2026-12-15, must match backend.gs
 
@@ -408,7 +533,7 @@ const CONFIG = {
     {n:"Bridget Will", g:"guest"}
   ],
 
-  // Prizes: 24 entries / 26 items. p10 and p24 are drawn twice (qty 2).
+  // Prizes: 23 entries / 25 items. p10 and p24 are drawn twice (qty 2). p16 moved to gift cards 2026-12-15.
   prizes: [
     {id:"p01", name:"Ninja Slushie Machine", qty:1},
     {id:"p02", name:"Dyson Supersonic Nural Hair Dryer — Special Edition, Red Velvet", qty:1},
@@ -425,7 +550,6 @@ const CONFIG = {
     {id:"p13", name:"Nintendo Switch 2 + Mario Kart World Bundle", qty:1},
     {id:"p14", name:"Ninja CREAMi Scoop & Swirl Ice Cream Maker", qty:1},
     {id:"p15", name:"Michael Kors Designer Bag & Wallet — Nutmeg/Dark Brown", qty:1},
-    {id:"p16", name:"Restaurant Gift Card Package", qty:1},
     {id:"p17", name:"Charlie Berens Comedy Show — 2 Tickets at EPC", qty:1},
     {id:"p18", name:"Bambu Lab P1S 3D Printer — AMS 2 Pro Combo", qty:1},
     {id:"p19", name:"Dyson Airwrap Multistyler & Dryer — Limited Edition", qty:1},
@@ -436,7 +560,7 @@ const CONFIG = {
     {id:"p24", name:"PACKOUT Tool Box Set — 22\" Rolling + 22\" Large + 22\" Medium", qty:2}
   ],
 
-  // Gift cards: 7 entries / 14 units. g06 CONFIRMED = 2 bundles (one bundle = all 3 cards).
+  // Gift cards: 8 entries / 15 units. g06 = 2 bundles (3 cards each); g08 = restaurant bundle (4 cards, 1 unit).
   giftcards: [
     {id:"g01", label:"$400 Accuracy Firearms", qty:1},
     {id:"g02", label:"$300 Nuxoll's", qty:2},
@@ -444,14 +568,15 @@ const CONFIG = {
     {id:"g04", label:"$300 Spa", qty:1},
     {id:"g05", label:"$200 Trampoline Park", qty:1},
     {id:"g06", label:"$250 Bundle — $50 7 BREW + $100 Upper Deck + $100 Gabby (3 cards)", qty:2},  // CONFIRMED: 2 bundles, each = all three cards
-    {id:"g07", label:"$250 Visa Gift Card", qty:5}
+    {id:"g07", label:"$250 Visa Gift Card", qty:5},
+    {id:"g08", label:"$200 Restaurant Bundle — $50 Puerto Vallarta + $50 Gabby Goat + $50 Joe's Pizza + $50 TGI Fridays (4 cards)", qty:1}
   ]
 };
 
 /* ============================== Constants ============================== */
 const TICKETS_TOTAL = 10;
 const MAX_PER_PRIZE = 3;
-const LS_KEY = ['cp', 'draw', 'state', 'v1'].join('.');
+const LS_KEY = ['cp', 'draw', 'state', 'v2'].join('.');
 const HIST_CAP = 25;           // undo snapshots kept (persisted too)
 const ROLL_MS = 1300;          // reveal animation: roll phase (<3s total)
 const REVEAL_MS = 650;         // reveal phase
@@ -459,19 +584,19 @@ const REVEAL_MS = 650;         // reveal phase
 const prizeById = {}, giftcardById = {};
 CONFIG.prizes.forEach(p => { prizeById[p.id] = p; });
 CONFIG.giftcards.forEach(g => { giftcardById[g.id] = g; });
-const TOTAL_ITEMS = CONFIG.prizes.reduce((s,p) => s + p.qty, 0);      // 26
-const TOTAL_CARDS = CONFIG.giftcards.reduce((s,g) => s + g.qty, 0);   // 14
+const TOTAL_ITEMS = CONFIG.prizes.reduce((s,p) => s + p.qty, 0);      // 25
+const TOTAL_CARDS = CONFIG.giftcards.reduce((s,g) => s + g.qty, 0);   // 15
 
 /* ================================ State ================================ */
 function freshState() {
   return {
     v: 1,
-    phase: 'lobby',          // lobby | prizes | gifts | summary
+    phase: 'lobby',          // lobby | guests | prizes | gifts | summary
     entries: [],             // normalized entries (may include excluded ones)
     drawOrder: null,         // frozen queue: [{prizeId, slot, total, sup}]
     orderFrozen: false,      // true if entries changed after drawing began
     draws: [],               // [{prizeId, slot, winner, norm, tickets, ts} | {prizeId, slot, skipped:true, ts}]
-    gifts: [],               // [{name, norm, cardId, rankChosen, walkNote, ts}]
+    gifts: [],               // [{name, norm, kind:'card'|'prize', cardId, rankChosen, walkNote, ts} | {name, norm, kind:'prize', prizeId, slot, ts}] — legacy entries without kind count as cards
     loadedFrom: '',
     loadInfo: null           // {raw, dups:[], excluded:[], sumIssues:[], warnEntries:[]}
   };
@@ -480,6 +605,8 @@ let S = freshState();
 let H = [];                  // undo history: JSON snapshots of S
 let animating = false;
 let lastSavedTs = 0;
+let giftPick = null;            // gift round: norm of the guest currently selected in the give panel
+let pickerCtx = null;           // Summary guest-picker modal context
 
 /* ============================== Utilities ============================== */
 const $ = s => document.querySelector(s);
@@ -496,6 +623,34 @@ function prizeLabel(pid, slot) {
   return p.qty > 1 ? p.name + ' (draw ' + slot + ' of ' + p.qty + ')' : p.name;
 }
 function cardLabel(gid) { return giftcardById[gid] ? giftcardById[gid].label : gid; }
+function giftKind(g) { return g && g.kind === 'prize' ? 'prize' : 'card'; }
+function uniqueAdults() {
+  // unique adults among non-excluded entries, deduped by normalized name
+  const seen = {};
+  const out = [];
+  S.entries.forEach(e => {
+    if (e.excluded || !e.name || seen[e.norm]) return;
+    seen[e.norm] = true;
+    out.push(e);
+  });
+  return out;
+}
+function itemFor(norm) {
+  // what (if anything) this guest already has: a prize win or a gift-round item
+  const w = S.draws.find(d => d.winner && d.norm === norm);
+  if (w) return { kind: 'prize-draw', label: prizeLabel(w.prizeId, w.slot) };
+  const g = S.gifts.find(x => x.norm === norm);
+  if (g) return giftKind(g) === 'prize'
+    ? { kind: 'gift-prize', label: '🎁 ' + prizeLabel(g.prizeId, g.slot) }
+    : { kind: 'card', label: cardLabel(g.cardId) };
+  return null;
+}
+function remainingPrizes() {
+  // skipped prize slots that have not been redeemed in the gift round yet
+  const redeemed = {};
+  S.gifts.forEach(g => { if (giftKind(g) === 'prize') redeemed[g.prizeId + '#' + g.slot] = true; });
+  return S.draws.filter(d => d.skipped && !redeemed[d.prizeId + '#' + d.slot]);
+}
 
 let toastTimer = null;
 function toast(msg, isErr) {
@@ -755,10 +910,11 @@ function assignedNorms() {
 function stock(gid) {
   const g = giftcardById[gid];
   if (!g) return 0;
-  const used = S.gifts.filter(x => x.cardId === gid).length;
+  // only card-kind assignments consume card stock; prizes handed out in the gift round do not
+  const used = S.gifts.filter(x => giftKind(x) === 'card' && x.cardId === gid).length;
   return Math.max(0, g.qty - used);
 }
-function stockLeft() { return TOTAL_CARDS - S.gifts.length; }
+function stockLeft() { return TOTAL_CARDS - S.gifts.filter(x => giftKind(x) === 'card').length; }
 function queueExhausted() { return S.drawOrder && currentSlot() === null; }
 
 /* ============================ Undo history ============================ */
@@ -820,7 +976,8 @@ function assignTo(norm) {
   if (!queueExhausted()) { toast('Finish the prize drawing first', true); return; }
   const person = firstEntryByNorm(norm);
   if (!person) { toast('That guest is not in the list', true); return; }
-  if (assignedNorms()[norm]) { toast(person.name + ' already has a card', true); return; }
+  const have = itemFor(norm);
+  if (have) { toast(person.name + ' already has ' + have.label + ' — one item per guest', true); return; }
   if (stockLeft() <= 0) { toast('No gift cards left to give', true); return; }
 
   // walk their ranking: highest-ranked still-in-stock card
@@ -848,7 +1005,7 @@ function assignTo(norm) {
 
   pushHistory();
   S.gifts.push({
-    name: person.name, norm: norm, cardId: chosen,
+    name: person.name, norm: norm, kind: 'card', cardId: chosen,
     rankChosen: rankChosen, walkNote: walkNote,
     ts: new Date().toISOString()
   });
@@ -863,9 +1020,173 @@ function randomGuest() {
   const assigned = assignedNorms();
   const pending = nonWinners().filter(e => !assigned[e.norm]);
   if (!pending.length) { toast('Nobody is waiting for a card', true); return; }
+  if (remainingPrizes().length > 0) {
+    // undrawn prizes exist: pick a guest and let the host choose a prize or a card
+    const pick = pending[Math.floor(Math.random() * pending.length)];
+    giftPick = pick.norm;
+    renderAll();
+    toast(pick.name + ' is up — choose a prize or a card');
+    return;
+  }
   if (stockLeft() <= 0) { toast('No gift cards left to give', true); return; }
   const pick = pending[Math.floor(Math.random() * pending.length)];
   assignTo(pick.norm);
+}
+
+/* v3: tap a guest in the gift round — opens the give panel when undrawn
+   prizes remain; otherwise the original automatic flow (ranked-card walk-down). */
+function pickGuest(norm) {
+  if (animating) return;
+  if (!queueExhausted()) { toast('Finish the prize drawing first', true); return; }
+  const person = firstEntryByNorm(norm);
+  if (!person) { toast('That guest is not in the list', true); return; }
+  const have = itemFor(norm);
+  if (have) { toast(person.name + ' already has ' + have.label + ' — one item per guest', true); return; }
+  if (remainingPrizes().length > 0) {
+    giftPick = (giftPick === norm) ? null : norm;   // tap the same guest again to deselect
+    renderAll();
+  } else {
+    assignTo(norm);
+  }
+}
+
+/* v3: record a gift-round prize for a guest. No phase guard on purpose — used
+   from the give panel and from Summary "Give to…". Every mutation goes through pushHistory. */
+function givePrizeCore(norm, prizeId, slot) {
+  if (animating) return false;
+  const person = firstEntryByNorm(norm);
+  if (!person) { toast('That guest is not in the list', true); return false; }
+  const have = itemFor(norm);
+  if (have) { toast(person.name + ' already has ' + have.label + ' — one item per guest', true); return false; }
+  const rec = S.draws.find(d => d.skipped && d.prizeId === prizeId && d.slot === slot);
+  if (!rec) { toast('That prize is no longer undrawn', true); return false; }
+  if (S.gifts.some(g => giftKind(g) === 'prize' && g.prizeId === prizeId && g.slot === slot)) { toast('That prize was already given away', true); return false; }
+  pushHistory();
+  S.gifts.push({ name: person.name, norm: norm, kind: 'prize', prizeId: prizeId, slot: slot, ts: new Date().toISOString() });
+  save();
+  renderAll();
+  toast('🎁 ' + person.name + ' gets ' + prizeLabel(prizeId, slot));
+  return true;
+}
+
+/* v3: record a gift card for a guest, chosen manually (give panel / Summary). */
+function giveCardCore(norm, cardId) {
+  if (animating) return false;
+  const person = firstEntryByNorm(norm);
+  if (!person) { toast('That guest is not in the list', true); return false; }
+  const have = itemFor(norm);
+  if (have) { toast(person.name + ' already has ' + have.label + ' — one item per guest', true); return false; }
+  if (stock(cardId) <= 0) { toast(cardLabel(cardId) + ' is out of stock', true); return false; }
+  const rp = person.ranking.indexOf(cardId);
+  pushHistory();
+  S.gifts.push({
+    name: person.name, norm: norm, kind: 'card', cardId: cardId,
+    rankChosen: rp >= 0 ? rp + 1 : 0,
+    walkNote: rp >= 0 ? null : 'not in their ranking — host pick',
+    ts: new Date().toISOString()
+  });
+  save();
+  renderAll();
+  toast(person.name + ' gets ' + cardLabel(cardId));
+  return true;
+}
+
+/* v3: clear a prize winner — the item goes back to the draw queue and the
+   guest back to pending (Undo is the safety net). */
+function clearDrawWinner(prizeId, slot) {
+  if (animating) return;
+  const idx = S.draws.findIndex(d => d.winner && d.prizeId === prizeId && d.slot === slot);
+  if (idx < 0) { toast('Nothing to clear there', true); return; }
+  const who = S.draws[idx].winner;
+  pushHistory();
+  S.draws.splice(idx, 1);
+  save();
+  renderAll();
+  toast('Cleared ' + prizeLabel(prizeId, slot) + ' — ' + who + ' is back in the pool; the item is undrawn again');
+}
+
+/* v3: clear a gift (card or gift-round prize) — the item goes back to its
+   pool and the guest back to pending. */
+function clearGiftEntry(idx) {
+  if (animating) return;
+  const g = S.gifts[idx];
+  if (!g) { toast('Nothing to clear there', true); return; }
+  const what = giftKind(g) === 'prize' ? '🎁 ' + prizeLabel(g.prizeId, g.slot) : cardLabel(g.cardId);
+  pushHistory();
+  S.gifts.splice(idx, 1);
+  save();
+  renderAll();
+  toast('Cleared ' + what + ' from ' + g.name + ' — back in the pool');
+}
+
+/* v3: guest picker modal (Summary reassign / give flows) */
+function openPicker(ctx) {
+  pickerCtx = ctx;
+  $('#picker-title').textContent = ctx.title;
+  $('#picker-help').textContent = ctx.help || '';
+  $('#picker-search').value = '';
+  renderPickerList('');
+  $('#picker-modal').hidden = false;
+  setTimeout(() => { const el = $('#picker-search'); if (el && el.focus) el.focus(); }, 0);
+}
+function closePicker() {
+  $('#picker-modal').hidden = true;
+  pickerCtx = null;
+}
+function renderPickerList(q) {
+  q = normName(q);
+  const adults = uniqueAdults().filter(e => !q || e.norm.indexOf(q) >= 0 || normName(e.name).indexOf(q) >= 0);
+  $('#picker-list').innerHTML = adults.length
+    ? adults.map(e => {
+        const have = itemFor(e.norm);
+        const status = have
+          ? '<span class="p-sub">has ' + esc(have.label) + '</span>'
+          : '<span class="p-sub pk-free">nothing yet</span>';
+        return '<button class="picker-row" data-action="picker-choose" data-norm="' + esc(e.norm) + '"' + (have ? ' disabled' : '') + '><span>' + esc(e.name) + '</span>' + status + '</button>';
+      }).join('')
+    : '<div class="empty-note">No guests match that search.</div>';
+}
+function pickerChoose(norm) {
+  if (!pickerCtx) { closePicker(); return; }
+  const ctx = pickerCtx;
+  const person = firstEntryByNorm(norm);
+  if (!person) { toast('That guest is not in the list', true); return; }
+  const have = itemFor(norm);
+  if (have) { toast(person.name + ' already has ' + have.label + ' — one item per guest. Clear it first (Undo is the safety net).', true); return; }
+  if (ctx.mode === 'give-remaining-prize') {
+    closePicker();
+    givePrizeCore(norm, ctx.prizeId, ctx.slot);
+  } else if (ctx.mode === 'give-stock-card') {
+    closePicker();
+    giveCardCore(norm, ctx.cardId);
+  } else if (ctx.mode === 'reassign-draw') {
+    const idx = S.draws.findIndex(d => d.winner && d.prizeId === ctx.prizeId && d.slot === ctx.slot);
+    if (idx < 0) { closePicker(); toast('That draw record is gone — the list was refreshed', true); return; }
+    const old = S.draws[idx];
+    pushHistory();
+    S.draws[idx] = { prizeId: old.prizeId, slot: old.slot, winner: person.name, norm: norm, tickets: person.tickets[ctx.prizeId] || 0, ts: new Date().toISOString() };
+    closePicker();
+    save();
+    renderAll();
+    toast('Reassigned ' + prizeLabel(ctx.prizeId, ctx.slot) + ': ' + old.winner + ' → ' + person.name);
+  } else if (ctx.mode === 'reassign-gift') {
+    const g = S.gifts[ctx.idx];
+    if (!g) { closePicker(); toast('That gift record is gone', true); return; }
+    const oldName = g.name;
+    pushHistory();
+    g.name = person.name;
+    g.norm = norm;
+    if (giftKind(g) === 'card') {
+      const rp = person.ranking.indexOf(g.cardId);
+      g.rankChosen = rp >= 0 ? rp + 1 : 0;
+    }
+    g.walkNote = 'Reassigned from ' + oldName;
+    g.ts = new Date().toISOString();
+    closePicker();
+    save();
+    renderAll();
+    toast('Reassigned: ' + oldName + ' → ' + person.name);
+  }
 }
 
 function resetAll() {
@@ -876,6 +1197,8 @@ function resetAll() {
     () => {
       S = freshState();
       H = [];
+      giftPick = null;
+      pickerCtx = null;
       clearSaved();
       renderAll();
       toast('Reset — load entries again to start a fresh drawing');
@@ -1088,12 +1411,14 @@ function renderTabs() {
 }
 
 function renderHeaderStats() {
-  const adults = activeEntries().filter(e => e.name).length;
+  const adults = uniqueAdults().length;
   const drawn = S.draws.filter(d => d.winner).length;
+  const cardsGiven = S.gifts.filter(g => giftKind(g) === 'card').length;
   $('#hs-entries').textContent = S.entries.length;
   $('#hs-adults').textContent = adults;
+  $('#hs-entered').textContent = adults + '/' + CONFIG.expectedAdults;
   $('#hs-drawn').textContent = drawn + '/' + TOTAL_ITEMS;
-  $('#hs-cards').textContent = S.gifts.length + '/' + TOTAL_CARDS;
+  $('#hs-cards').textContent = cardsGiven + '/' + TOTAL_CARDS;
 }
 
 function renderFooter() {
@@ -1106,6 +1431,7 @@ function renderFooter() {
 
 function renderPhase() {
   if (S.phase === 'lobby') renderLobby();
+  else if (S.phase === 'guests') renderGuests();
   else if (S.phase === 'prizes') renderPrizes();
   else if (S.phase === 'gifts') renderGifts();
   else renderSummary();
@@ -1151,6 +1477,64 @@ function renderLobby() {
 }
 function statCard(num, lbl) {
   return '<div class="stat-card"><div class="num">' + num + '</div><div class="lbl">' + lbl + '</div></div>';
+}
+
+/* ------------------------------- Guests ------------------------------- */
+function renderGuests() {
+  const adults = uniqueAdults();
+  const X = adults.length;
+  const target = CONFIG.expectedAdults;
+  const entered = {};
+  adults.forEach(e => { entered[e.norm] = true; });
+
+  const counter = $('#roster-counter');
+  counter.textContent = X + ' of ' + target + ' entered';
+  counter.classList.toggle('reached', X >= target);
+  const still = Math.max(0, target - X);
+  $('#roster-sub').textContent = S.entries.length
+    ? (still > 0
+        ? 'From ' + S.entries.length + ' loaded entries · ' + still + ' more to reach ' + target
+        : 'From ' + S.entries.length + ' loaded entries — everyone has arrived 🎉')
+    : 'No entries loaded yet — load them from the Lobby (Refresh or Import JSON).';
+  $('#roster-chips').innerHTML =
+    '<span class="rchip yes">✓ <b>' + X + '</b> entered</span>' +
+    '<span class="rchip">○ <b>' + still + '</b> still to come</span>';
+
+  // on the list — alphabetical, marked entered / not yet
+  const listNorms = {};
+  CONFIG.names.forEach(n => { listNorms[normName(n.n)] = true; });
+  const onList = CONFIG.names.slice().sort((a, b) => String(a.n).localeCompare(String(b.n)));
+  let enteredOnList = 0;
+  $('#roster-onlist').innerHTML = onList.map(n => {
+    const yes = !!entered[normName(n.n)];
+    if (yes) enteredOnList++;
+    return '<div class="r-row ' + (yes ? 'entered' : 'notyet') + '"><span class="r-mark">' + (yes ? '✓' : '○') + '</span><span class="r-name">' + esc(n.n) + '</span><span class="r-tag">' + (n.g === 'employee' ? 'employee' : 'guest') + '</span></div>';
+  }).join('');
+  $('#roster-onlist-count').textContent = enteredOnList + '/' + CONFIG.names.length;
+
+  // other names — free-text entries that are not on the list
+  const others = adults.filter(e => !listNorms[e.norm]);
+  $('#roster-other').innerHTML = others.length
+    ? others.map(e => '<div class="r-row entered"><span class="r-mark">✓</span><span class="r-name">' + esc(e.name) + '</span><span class="r-tag">free text</span></div>').join('')
+    : '<div class="empty-note">' + (S.entries.length ? 'No free-text names — everyone who entered is on the list.' : 'Nothing loaded yet.') + '</div>';
+
+  // duplicates & excluded — with reason; badged not counted / counted
+  const probs = [];
+  S.entries.forEach(e => {
+    if (e.excluded) probs.push({ name: e.name || '(blank name)', reason: e.exclReason || 'excluded from drawing', counted: false });
+  });
+  const info = S.loadInfo || { excluded: [], sumIssues: [] };
+  (info.excluded || []).forEach(x => {
+    if (!x.name || x.name === '(blank name)') probs.push({ name: '(blank name)', reason: x.reason || 'no name given', counted: false });
+  });
+  (info.sumIssues || []).forEach(x => probs.push({ name: x.name, reason: 'tickets sum to ' + x.sum + ', not ' + TICKETS_TOTAL + ' — included, double-check', counted: true }));
+  $('#roster-problems').innerHTML = probs.length
+    ? probs.map(p =>
+        '<div class="r-row notyet"><span class="r-mark">•</span><span class="r-name">' + esc(p.name) + '<br><span class="r-reason">' + esc(p.reason) + '</span></span>' +
+        (p.counted ? '<span class="r-badge counted">counted</span>' : '<span class="r-badge notcounted">not counted</span>') +
+        '</div>'
+      ).join('')
+    : '<div class="empty-note">' + (S.entries.length ? 'No duplicates or excluded rows. 👌' : 'Nothing loaded yet.') + '</div>';
 }
 
 /* ------------------------------- Prizes ------------------------------- */
@@ -1240,6 +1624,11 @@ function renderGifts() {
   const pendingAll = nonWinners();
   const assigned = assignedNorms();
   const pending = pendingAll.filter(e => !assigned[e.norm]);
+  const remaining = remainingPrizes();
+  const canPick = queueExhausted() && (stockLeft() > 0 || remaining.length > 0);
+
+  // drop a stale guest selection (they got an item, or the queue is no longer done)
+  if (giftPick && (!queueExhausted() || assigned[giftPick] || winnerNorms()[giftPick] || !firstEntryByNorm(giftPick))) giftPick = null;
 
   if (!S.entries.length) {
     $('#gift-banners').innerHTML = '';
@@ -1257,14 +1646,22 @@ function renderGifts() {
     const drawn = S.draws.filter(d => d.winner).length;
     banners.push('<div class="banner gold">Prize drawing is not finished yet (' + drawn + '/' + TOTAL_ITEMS + ' items). Gift cards are handed out after all prizes are drawn — finish the <b>Prizes</b> tab first.</div>');
   }
-  if (pendingAll.length > TOTAL_CARDS) {
-    banners.push('<div class="banner red">⚠ <b>' + pendingAll.length + '</b> guests did not win a prize, but there are only <b>' + TOTAL_CARDS + '</b> gift cards — <b>' + (pendingAll.length - TOTAL_CARDS) + '</b> guest(s) will not receive a card.</div>');
+  const short = pendingAll.length - TOTAL_CARDS - remaining.length;
+  if (short > 0) {
+    banners.push('<div class="banner red">⚠ <b>' + pendingAll.length + '</b> guests did not win a prize, but <b>' + TOTAL_CARDS + '</b> gift cards + <b>' + remaining.length + '</b> undrawn prize(s) cover <b>' + (TOTAL_CARDS + remaining.length) + '</b> — <b>' + short + '</b> guest(s) will not receive anything.</div>');
+  }
+  if (queueExhausted() && remaining.length && pending.length) {
+    banners.push('<div class="banner gold">🎁 <b>' + remaining.length + '</b> prize item(s) were left undrawn in the prize round — hand them out to waiting guests in this round.</div>');
   }
   if (pendingAll.length && pending.length && stockLeft() <= 0) {
-    banners.push('<div class="banner red">All ' + TOTAL_CARDS + ' gift cards are assigned — nobody else can receive one.</div>');
+    if (remaining.length) {
+      banners.push('<div class="banner gold">All ' + TOTAL_CARDS + ' gift cards are assigned — but ' + remaining.length + ' undrawn prize(s) are still available in this round.</div>');
+    } else {
+      banners.push('<div class="banner red">All ' + TOTAL_CARDS + ' gift cards are assigned — nobody else can receive one.</div>');
+    }
   }
   if (pendingAll.length && !pending.length) {
-    banners.push('<div class="banner green">Every non-winner has been given a card. 🎁</div>');
+    banners.push('<div class="banner green">Every non-winner has been given a gift. 🎁</div>');
   }
   if (!pendingAll.length && S.draws.some(d => d.winner)) {
     banners.push('<div class="banner green">Every submitting adult won a prize item — no gift cards to give.</div>');
@@ -1276,24 +1673,56 @@ function renderGifts() {
   $('#gift-people').innerHTML = pending.length
     ? pending.map(e => {
         const first = e.ranking.length ? cardLabel(e.ranking[0]) : '—';
-        return '<button class="person-btn" data-action="assign" data-norm="' + esc(e.norm) + '"' + (queueExhausted() && stockLeft() > 0 ? '' : ' disabled') + '>' +
+        const sel = e.norm === giftPick ? ' selected' : '';
+        return '<button class="person-btn' + sel + '" data-action="pick-guest" data-norm="' + esc(e.norm) + '"' + (canPick ? '' : ' disabled') + '>' +
           '<span>' + esc(e.name) + '</span><span class="p-sub">1st choice: ' + esc(first) + '</span></button>';
       }).join('')
     : '<div class="empty-note">' + (pendingAll.length ? 'Nobody waiting — all assigned.' : 'No guests waiting.') + '</div>';
-  $('#btn-random-guest').disabled = animating || !queueExhausted() || !pending.length || stockLeft() <= 0;
+  $('#btn-random-guest').disabled = animating || !canPick || !pending.length;
 
-  // stage: latest assignment big
+  // stage: give panel when a guest is selected, otherwise the latest assignment big
   const stage = $('#gift-stage');
-  const last = S.gifts.length ? S.gifts[S.gifts.length - 1] : null;
-  if (last) {
+  if (giftPick) {
+    const person = firstEntryByNorm(giftPick);
+    const rankedBtns = [];
+    person.ranking.forEach((gid, i) => {
+      const left = stock(gid);
+      if (left > 0) {
+        rankedBtns.push('<button class="mbtn" data-action="give-card-panel" data-norm="' + esc(giftPick) + '" data-card="' + esc(gid) + '">💳 ' + esc(cardLabel(gid)) + '<span class="gbadge">' + ordinal(i + 1) + ' choice</span><span class="gleft">' + left + ' left</span></button>');
+      }
+    });
+    const otherBtns = CONFIG.giftcards
+      .filter(g => stock(g.id) > 0 && person.ranking.indexOf(g.id) < 0)
+      .map(g => '<button class="mbtn" data-action="give-card-panel" data-norm="' + esc(giftPick) + '" data-card="' + esc(g.id) + '">💳 ' + esc(g.label) + '<span class="gleft">' + stock(g.id) + ' left</span></button>');
+    const prizeBtns = remaining.map(d =>
+      '<button class="mbtn prize" data-action="give-prize-panel" data-norm="' + esc(giftPick) + '" data-prize="' + esc(d.prizeId) + '" data-slot="' + d.slot + '">🎁 ' + esc(prizeLabel(d.prizeId, d.slot)) + '</button>'
+    );
+    const cardBtns = rankedBtns.concat(otherBtns);
     stage.innerHTML =
-      '<div class="g-name">' + esc(last.name) + '</div>' +
-      '<div style="font-size:26px;color:var(--muted);">▼ receives ▼</div>' +
-      '<div class="g-card">' + esc(cardLabel(last.cardId)) + '</div>' +
-      '<div class="g-note">' + (last.walkNote ? esc(last.walkNote) : (last.rankChosen ? ordinal(last.rankChosen) + ' choice — straight from their ranking.' : '')) + '</div>' +
-      (pending.length ? '<div class="g-note" style="margin-top:14px;">Tap the next guest on the left, or hit 🎲 Random.</div>' : '');
+      '<div class="give-panel">' +
+      '<div class="give-title">Give ' + esc(person.name) + ':</div>' +
+      (prizeBtns.length
+        ? '<div class="give-group"><h4>🎁 Prizes left undrawn (' + prizeBtns.length + ')</h4><div class="give-btns">' + prizeBtns.join('') + '</div></div>'
+        : '') +
+      '<div class="give-group"><h4>💳 Gift cards (' + stockLeft() + ' in stock)</h4><div class="give-btns">' +
+      (cardBtns.length ? cardBtns.join('') : '<span class="g-note">No cards in stock.</span>') +
+      '</div></div>' +
+      '<button class="mbtn" data-action="clear-gift-pick" style="margin-top:4px;">← choose a different guest</button>' +
+      '</div>';
   } else {
-    stage.innerHTML = '<div class="empty-note">Tap a guest\'s name (or 🎲 Random) to give them their highest-ranked card that is still in stock.</div>';
+    const last = S.gifts.length ? S.gifts[S.gifts.length - 1] : null;
+    if (last) {
+      const isPrize = giftKind(last) === 'prize';
+      const what = isPrize ? '🎁 ' + prizeLabel(last.prizeId, last.slot) : cardLabel(last.cardId);
+      stage.innerHTML =
+        '<div class="g-name">' + esc(last.name) + '</div>' +
+        '<div style="font-size:26px;color:var(--muted);">▼ receives ▼</div>' +
+        '<div class="g-card">' + esc(what) + '</div>' +
+        '<div class="g-note">' + (last.walkNote ? esc(last.walkNote) : (isPrize ? 'Left undrawn in the prize round — handed out in the gift round.' : (last.rankChosen ? ordinal(last.rankChosen) + ' choice — straight from their ranking.' : ''))) + '</div>' +
+        (pending.length ? '<div class="g-note" style="margin-top:14px;">Tap the next guest on the left, or hit 🎲 Random.</div>' : '');
+    } else {
+    stage.innerHTML = '<div class="empty-note">Tap a guest\'s name (or 🎲 Random) to give them a card — or one of the prizes left undrawn in the prize round.</div>';
+    }
   }
 
   // stock
@@ -1307,45 +1736,92 @@ function renderGifts() {
   // assigned list
   $('#g-assigned-count').textContent = S.gifts.length;
   $('#gift-assigned').innerHTML = S.gifts.length
-    ? S.gifts.map(g2 =>
-        '<div class="g-row" data-gift-norm="' + esc(g2.norm) + '" data-card="' + g2.cardId + '">' +
+    ? S.gifts.map(g2 => {
+        const isPrize = giftKind(g2) === 'prize';
+        const what = isPrize ? '🎁 ' + prizeLabel(g2.prizeId, g2.slot) : cardLabel(g2.cardId);
+        return '<div class="g-row" data-gift-norm="' + esc(g2.norm) + '" data-kind="' + (isPrize ? 'prize' : 'card') + '">' +
         '<span class="g-who">' + esc(g2.name) + '</span>' +
-        '<span class="g-what">' + esc(cardLabel(g2.cardId)) + (g2.walkNote ? '<span class="g-walk">' + esc(g2.walkNote) + '</span>' : '') + '</span></div>'
-      ).join('')
+        '<span class="g-what">' + esc(what) + (g2.walkNote ? '<span class="g-walk">' + esc(g2.walkNote) + '</span>' : '') + '</span></div>';
+      }).join('')
     : '<div class="empty-note">Nothing assigned yet.</div>';
 }
 
 /* ------------------------------- Summary ------------------------------- */
 function renderSummary() {
   const done = resolvedSlotKeys();
+  const redeemed = {};
+  remainingPrizes().forEach(d => { redeemed[d.prizeId + '#' + d.slot] = false; });
+  S.gifts.forEach(g => { if (giftKind(g) === 'prize') redeemed[g.prizeId + '#' + g.slot] = g; });
+
+  // prize winners / queue status — Reassign & Clear on winner rows
   const prizeRows = S.drawOrder ? S.drawOrder.map((s, i) => {
     const rec = done[s.prizeId + '#' + s.slot];
     const p = prizeById[s.prizeId];
     const tag = p.qty > 1 ? ' <span style="color:var(--blue);font-size:13px;">draw ' + s.slot + ' of ' + p.qty + '</span>' : '';
+    const key = s.prizeId + '#' + s.slot;
     if (rec && rec.winner) {
-      return '<div class="sum-item"><span class="s-prize">' + esc(p.name) + tag + '</span><span class="s-who">' + esc(rec.winner) + '</span></div>';
+      return '<div class="sum-item"><span class="s-prize">' + esc(p.name) + tag + '</span><span class="s-who">' + esc(rec.winner) + '</span>' +
+        '<span class="sum-ctrls">' +
+        '<button class="sbtn" data-action="reassign-draw" data-prize="' + esc(s.prizeId) + '" data-slot="' + s.slot + '">✎ Reassign</button>' +
+        '<button class="sbtn danger" data-action="clear-draw" data-prize="' + esc(s.prizeId) + '" data-slot="' + s.slot + '">🗑 Clear</button>' +
+        '</span></div>';
     }
-    return '<div class="sum-item undrawn"><span class="s-prize">' + esc(p.name) + tag + '</span><span class="s-who">' + (rec && rec.skipped ? 'undrawn' : 'not drawn yet') + '</span></div>';
+    if (rec && rec.skipped) {
+      const given = redeemed[key];
+      return '<div class="sum-item undrawn"><span class="s-prize">' + esc(p.name) + tag + '</span><span class="s-who">' +
+        (given ? 'undrawn → given to ' + esc(given.name) + ' 🎁' : 'undrawn — available in gift round') + '</span></div>';
+    }
+    return '<div class="sum-item undrawn"><span class="s-prize">' + esc(p.name) + tag + '</span><span class="s-who">not drawn yet</span></div>';
   }) : [];
   $('#sum-prizes').innerHTML = prizeRows.length ? prizeRows.join('') : '<div class="empty-note">Nothing drawn yet.</div>';
 
+  // items left undrawn — Give to… on unredeemed skipped prizes
   const undrawn = S.drawOrder ? S.drawOrder.filter(s => {
     const rec = done[s.prizeId + '#' + s.slot];
-    return !rec || !rec.winner;
+    if (!rec) return true;
+    if (rec.skipped && !redeemed[s.prizeId + '#' + s.slot]) return true;
+    return false;
   }) : [];
   $('#sum-undrawn').innerHTML = undrawn.length
-    ? undrawn.map(s => '<div class="sum-item undrawn"><span class="s-prize">' + esc(prizeLabel(s.prizeId, s.slot)) + '</span><span class="s-who">' + (done[s.prizeId + '#' + s.slot] ? 'undrawn (no eligible supporters)' : 'not drawn yet') + '</span></div>').join('')
-    : '<div class="empty-note">None — everything was drawn. 🎉</div>';
+    ? undrawn.map(s => {
+        const rec = done[s.prizeId + '#' + s.slot];
+        const lbl = esc(prizeLabel(s.prizeId, s.slot));
+        if (rec && rec.skipped) {
+          return '<div class="sum-item undrawn"><span class="s-prize">' + lbl + '</span><span class="s-who">undrawn</span>' +
+            '<span class="sum-ctrls"><button class="sbtn gold" data-action="give-remaining-prize" data-prize="' + esc(s.prizeId) + '" data-slot="' + s.slot + '">🎁 Give to…</button></span></div>';
+        }
+        return '<div class="sum-item undrawn"><span class="s-prize">' + lbl + '</span><span class="s-who">not drawn yet</span></div>';
+      }).join('')
+    : '<div class="empty-note">None — everything was drawn or given. 🎉</div>';
 
-  const assigned = assignedNorms();
+  // gifts given (cards + gift-round prizes) — Reassign & Clear
   $('#sum-gifts').innerHTML = S.gifts.length
-    ? S.gifts.map(g => '<div class="sum-item"><span class="s-prize">' + esc(g.name) + (g.walkNote ? ' <span style="font-size:13px;color:var(--muted);">(' + esc(g.walkNote) + ')</span>' : '') + '</span><span class="s-who">' + esc(cardLabel(g.cardId)) + '</span></div>').join('')
-    : '<div class="empty-note">No cards given yet.</div>';
+    ? S.gifts.map((g, i) => {
+        const isPrize = giftKind(g) === 'prize';
+        const what = isPrize ? '🎁 ' + prizeLabel(g.prizeId, g.slot) : cardLabel(g.cardId);
+        return '<div class="sum-item"><span class="s-prize">' + esc(g.name) + (g.walkNote ? ' <span style="font-size:13px;color:var(--muted);">(' + esc(g.walkNote) + ')</span>' : '') + '</span><span class="s-who">' + esc(what) + '</span>' +
+          '<span class="sum-ctrls">' +
+          '<button class="sbtn" data-action="reassign-gift" data-idx="' + i + '">✎ Reassign</button>' +
+          '<button class="sbtn danger" data-action="clear-gift" data-idx="' + i + '">🗑 Clear</button>' +
+          '</span></div>';
+      }).join('')
+    : '<div class="empty-note">No gifts given yet.</div>';
 
+  // card stock — Give to… per card type with stock left
+  $('#sum-stock').innerHTML = CONFIG.giftcards.map(g => {
+    const left = stock(g.id);
+    const btn = left > 0
+      ? '<span class="sum-ctrls"><button class="sbtn gold" data-action="give-stock-card" data-card="' + esc(g.id) + '">🎁 Give to…</button></span>'
+      : '';
+    return '<div class="sum-item"><span class="s-prize">' + esc(g.label) + (g.qty > 1 ? ' <span style="color:var(--faint);font-size:13px;">(×' + g.qty + ')</span>' : '') + '</span><span class="s-who' + (left ? '' : ' out') + '">' + left + ' left</span>' + btn + '</div>';
+  }).join('');
+
+  // guests still waiting
+  const assigned = assignedNorms();
   const noCard = nonWinners().filter(e => !assigned[e.norm]);
   $('#sum-nocard').innerHTML = noCard.length
-    ? noCard.map(e => '<div class="sum-item undrawn"><span class="s-prize">' + esc(e.name) + '</span><span class="s-who">no card</span></div>').join('')
-    : '<div class="empty-note">' + (nonWinners().length ? 'Everyone got a card. 🎉' : 'No non-winners (or nothing loaded).') + '</div>';
+    ? noCard.map(e => '<div class="sum-item undrawn"><span class="s-prize">' + esc(e.name) + '</span><span class="s-who">waiting</span></div>').join('')
+    : '<div class="empty-note">' + (nonWinners().length ? 'Everyone got a gift. 🎉' : 'No non-winners (or nothing loaded).') + '</div>';
 }
 
 /* ============================ Event wiring ============================ */
@@ -1353,7 +1829,7 @@ document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-action]');
   if (!t) return;
   const a = t.dataset.action;
-  if (animating && ['draw','skip','assign','random-guest','undo','reset','refresh','import','phase'].indexOf(a) >= 0) {
+  if (animating && ['draw','skip','assign','pick-guest','give-prize-panel','give-card-panel','give-remaining-prize','give-stock-card','reassign-draw','clear-draw','reassign-gift','clear-gift','random-guest','undo','reset','refresh','import','phase'].indexOf(a) >= 0) {
     toast('One moment — the draw is revealing…');
     return;
   }
@@ -1361,11 +1837,48 @@ document.addEventListener('click', ev => {
   else if (a === 'draw') doDraw();
   else if (a === 'skip') skipSlot();
   else if (a === 'assign') assignTo(t.dataset.norm);
+  else if (a === 'pick-guest') pickGuest(t.dataset.norm);
+  else if (a === 'give-prize-panel') {
+    if (!queueExhausted()) { toast('Finish the prize drawing first', true); return; }
+    if (givePrizeCore(t.dataset.norm, t.dataset.prize, Number(t.dataset.slot))) { giftPick = null; renderAll(); }
+  }
+  else if (a === 'give-card-panel') {
+    if (!queueExhausted()) { toast('Finish the prize drawing first', true); return; }
+    if (giveCardCore(t.dataset.norm, t.dataset.card)) { giftPick = null; renderAll(); }
+  }
+  else if (a === 'clear-gift-pick') { giftPick = null; renderAll(); }
   else if (a === 'random-guest') randomGuest();
   else if (a === 'undo') undo();
   else if (a === 'reset') resetAll();
   else if (a === 'refresh') refreshFromBackend();
   else if (a === 'import') openImport();
+  else if (a === 'give-remaining-prize') {
+    openPicker({ mode: 'give-remaining-prize', prizeId: t.dataset.prize, slot: Number(t.dataset.slot),
+      title: 'Give to…',
+      help: prizeLabel(t.dataset.prize, Number(t.dataset.slot)) + ' was left undrawn in the prize round. Pick a guest who has nothing yet.' });
+  }
+  else if (a === 'give-stock-card') {
+    openPicker({ mode: 'give-stock-card', cardId: t.dataset.card,
+      title: 'Give to…',
+      help: cardLabel(t.dataset.card) + ' — ' + stock(t.dataset.card) + ' left in stock. Pick a guest who has nothing yet.' });
+  }
+  else if (a === 'reassign-draw') {
+    openPicker({ mode: 'reassign-draw', prizeId: t.dataset.prize, slot: Number(t.dataset.slot),
+      title: 'Reassign ' + prizeLabel(t.dataset.prize, Number(t.dataset.slot)),
+      help: 'Pick a guest who has nothing yet to take over this prize.' });
+  }
+  else if (a === 'reassign-gift') {
+    const g = S.gifts[Number(t.dataset.idx)];
+    if (!g) { toast('That gift record is gone', true); return; }
+    const what = giftKind(g) === 'prize' ? '🎁 ' + prizeLabel(g.prizeId, g.slot) : cardLabel(g.cardId);
+    openPicker({ mode: 'reassign-gift', idx: Number(t.dataset.idx),
+      title: 'Reassign ' + what,
+      help: 'Currently with ' + g.name + '. Pick a guest who has nothing yet to take it over.' });
+  }
+  else if (a === 'clear-draw') clearDrawWinner(t.dataset.prize, Number(t.dataset.slot));
+  else if (a === 'clear-gift') clearGiftEntry(Number(t.dataset.idx));
+  else if (a === 'picker-choose') pickerChoose(t.dataset.norm);
+  else if (a === 'picker-cancel') closePicker();
 });
 
 // space = primary action of the current phase (draw / random guest)
@@ -1373,7 +1886,7 @@ document.addEventListener('keydown', ev => {
   if (ev.code !== 'Space' && ev.key !== ' ') return;
   const tag = ev.target && ev.target.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (ev.target && ev.target.isContentEditable)) return;
-  if (!$('#import-modal').hidden || !$('#confirm-modal').hidden) return;
+  if (!$('#import-modal').hidden || !$('#confirm-modal').hidden || !$('#picker-modal').hidden) return;
   ev.preventDefault();
   if (S.phase === 'prizes') {
     const slot = currentSlot();
@@ -1403,6 +1916,9 @@ $('#import-modal').addEventListener('click', ev => { if (ev.target === $('#impor
 $('#btn-confirm-cancel').addEventListener('click', () => closeConfirm(false));
 $('#btn-confirm-ok').addEventListener('click', () => closeConfirm(true));
 $('#confirm-modal').addEventListener('click', ev => { if (ev.target === $('#confirm-modal')) closeConfirm(false); });
+$('#btn-picker-cancel').addEventListener('click', closePicker);
+$('#picker-modal').addEventListener('click', ev => { if (ev.target === $('#picker-modal')) closePicker(); });
+$('#picker-search').addEventListener('input', ev => renderPickerList(ev.target.value));
 
 /* ================================ Init ================================ */
 (function init() {
