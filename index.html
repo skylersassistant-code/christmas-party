@@ -633,13 +633,17 @@ async function doSubmit(payload) {
   state.submitting = true;
   $('#error-panel').hidden = true;
   const btn = $('#next-btn');
-  btn.textContent = 'Submitting…';
+  btn.textContent = 'Submitting… (up to 20s)';
   btn.disabled = true;
+  $('#back-btn').disabled = true;   // don't let the guest bail mid-flight
+  const ctrl = new AbortController();
+  const timeoutId = setTimeout(() => ctrl.abort(), 60000);
   try {
     const res = await fetch(CONFIG.backendUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
     });
     let data = null;
     try { data = await res.json(); } catch (e) {}
@@ -651,9 +655,15 @@ async function doSubmit(payload) {
       onFailure(payload, 'Unexpected response from the submission system (HTTP ' + res.status + ').');
     }
   } catch (err) {
-    onFailure(payload, 'Could not reach the submission system' + (err && err.message ? ' (' + err.message + ')' : '') + '. Your connection may be down.');
+    if (err && err.name === 'AbortError') {
+      onFailure(payload, 'Google\u2019s servers took too long to answer (60 s). Your entry may STILL have gone through \u2014 ask Skyler to check the sheet before submitting this person again.');
+    } else {
+      onFailure(payload, 'Could not reach the submission system' + (err && err.message ? ' (' + err.message + ')' : '') + '. Your connection may be down.');
+    }
   } finally {
+    clearTimeout(timeoutId);
     state.submitting = false;
+    $('#back-btn').disabled = false;
     updateNav();
   }
 }
@@ -809,6 +819,12 @@ $('#copy-btn').addEventListener('click', async () => {
   setTimeout(() => { $('#copy-btn').textContent = 'Copy summary'; }, 2500);
 });
 $('#again-btn').addEventListener('click', resetForm);
+
+/* Leaving the page mid-submission can still leave a phantom row in the sheet —
+   the server finishes the request even if the guest navigates away. Warn first. */
+window.addEventListener('beforeunload', (e) => {
+  if (state.submitting) { e.preventDefault(); e.returnValue = ''; }
+});
 
 /* ================================ Init ================================= */
 $('#gc-hint').innerHTML = 'Tap the cards in order &mdash; 1st is the one you&rsquo;d most like. Tap a ranked card to remove it. Rank all ' + CONFIG.giftcards.length + ' to continue.';
