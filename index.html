@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#124a34">
+<title>Christmas Party — Ticket Entry</title>
+<style>
+  :root{
+    --bg:#f8f3e9;
+    --card:#ffffff;
+    --ink:#2a2118;
+    --muted:#7c6c58;
+    --line:#e6dcc8;
+    --pine:#175f43;
+    --pine-deep:#124a34;
+    --pine-soft:#e3efe8;
+    --red:#a33327;
+    --red-soft:#fbeae7;
+    --gold:#c08a2d;
+    --gold-ink:#8a6516;
+    --gold-soft:#f7ecd4;
+    --amber-soft:#fdf3dd;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    font-size:16.5px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+  button:disabled{cursor:default}
+  :focus-visible{outline:3px solid rgba(23,95,67,.45);outline-offset:2px}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:var(--pine-deep);color:#f7f1e3;box-shadow:0 2px 8px rgba(20,40,30,.25)}
+  .topbar-inner{max-width:640px;margin:0 auto;padding:10px 16px 8px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand svg{flex:0 0 auto;color:#e9c876}
+  .brand h1{font-size:18px;margin:0;line-height:1.2}
+  .brand .tagline{margin:1px 0 0;font-size:12.5px;color:rgba(247,241,227,.92)}
+  .progress{display:flex;gap:5px;margin-top:9px}
+  .progress .seg{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+  .progress .seg.on{background:var(--gold)}
+  .step-label{margin-top:6px;font-size:12px;color:rgba(247,241,227,.88)}
+  .counter{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--amber-soft);color:var(--ink);border-top:1px solid var(--line);padding:8px 16px;font-weight:700;font-size:15px}
+  .counter .counter-dot{width:10px;height:10px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+  .counter.done{background:var(--pine-soft);color:var(--pine-deep)}
+  .counter.done .counter-dot{background:var(--pine)}
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:640px;margin:0 auto;padding:4px 14px 28px}
+  h2{font-size:21px;margin:18px 0 4px}
+  h3{font-size:15.5px;margin:0}
+  .hint{color:var(--muted);font-size:14px;margin:4px 0 14px}
+  .group{margin:16px 0}
+  .group > h3{margin:0 0 8px;color:var(--pine-deep)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(42,33,24,.05)}
+
+  /* ---------- buttons ---------- */
+  .btn{min-height:52px;border-radius:12px;padding:0 20px;font-weight:700;font-size:16px;border:1px solid transparent}
+  .btn:active:not(:disabled){transform:scale(.98)}
+  .btn.primary{background:var(--pine);color:#fff}
+  .btn.primary:disabled{opacity:.45}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:active:not(:disabled){background:var(--pine-soft)}
+
+  /* ---------- name step ---------- */
+  .name-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .name-btn{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:48px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:left;font-size:15.5px}
+  .name-btn:active{background:var(--pine-soft)}
+  .name-btn.selected{border-color:var(--pine);background:var(--pine-soft);box-shadow:inset 0 0 0 1px var(--pine);font-weight:700}
+  .submitted-badge{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--pine-deep);background:var(--pine-soft);border:1px solid rgba(23,95,67,.35);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .name-btn.selected .submitted-badge{background:#fff}
+  .name-btn.custom{width:100%;border-style:dashed;border-color:#c9b998;font-weight:600}
+  #custom-wrap{margin-top:10px}
+  #custom-wrap label{display:block;font-weight:700;font-size:14.5px;margin-bottom:6px}
+  #custom-name{width:100%;min-height:52px;padding:12px 14px;font-size:16.5px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  #custom-name:focus{border-color:var(--pine);outline:none;box-shadow:0 0 0 3px rgba(23,95,67,.18)}
+
+  /* ---------- prizes step ---------- */
+  .prize{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .prize:last-child{border-bottom:none}
+  .prize.has-tickets{background:#f4f9f6}
+  .prize-name{font-size:15.5px;min-width:0}
+  .avail-note{font-size:13px;font-weight:700;color:var(--gold-ink);margin-top:2px}
+  .stepper{display:flex;align-items:center;gap:8px}
+  .step-btn{width:48px;height:48px;border-radius:12px;font-size:24px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;padding:0}
+  .step-btn.plus{background:var(--pine);border-color:var(--pine);color:#fff}
+  .step-btn:active:not(:disabled){transform:scale(.93)}
+  .step-btn:disabled{opacity:.32}
+  .qty{min-width:26px;text-align:center;font-weight:800;font-size:18px}
+
+  /* ---------- gift cards step ---------- */
+  .zone-title{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px;font-size:16px}
+  .zone-count{font-size:13.5px;color:var(--muted);font-weight:600}
+  .gc-item{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:11px 14px;background:#fff;border:none;border-bottom:1px solid var(--line);text-align:left}
+  .gc-item:last-child{border-bottom:none}
+  .gc-item:active{background:var(--pine-soft)}
+  .rank-badge{flex:0 0 auto;min-width:42px;text-align:center;padding:4px 8px;border-radius:999px;background:var(--gold-soft);color:var(--gold-ink);font-weight:800;font-size:13px}
+  .rank-badge.empty{background:#f1ead9;color:var(--muted);font-weight:700}
+  .gc-label{font-size:15px;min-width:0}
+  .gc-qty{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .gc-remove{margin-left:auto;color:var(--muted);font-size:20px;line-height:1;padding:0 2px}
+  .zone-empty{padding:14px;color:var(--muted);font-size:14px}
+  .done-note{color:var(--pine-deep);background:var(--pine-soft);border:1px solid rgba(23,95,67,.3);padding:10px 12px;border-radius:10px;margin-top:12px;font-weight:600;font-size:14.5px}
+
+  /* ---------- submit step ---------- */
+  .banner{background:var(--amber-soft);border:1px solid #e8d5a4;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14.5px}
+  .sum-row{padding:12px 14px}
+  .sum-sep{border-top:1px solid var(--line)}
+  .sum-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .sum-value{font-size:18px;font-weight:800;margin-top:3px}
+  .sum-list{margin:6px 0 0;padding-left:22px;font-size:14.5px}
+  .sum-list li{margin:3px 0}
+  .panel.error{background:var(--red-soft);border:1px solid #eecfc9;border-radius:12px;padding:14px;margin:14px 0;font-size:14.5px}
+  .panel.error strong{color:var(--red);font-size:16px}
+  #summary-text{width:100%;margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fffdf8;color:var(--ink);resize:vertical}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .row .btn{flex:1}
+
+  /* ---------- success ---------- */
+  .success-card{text-align:center;padding:30px 18px;margin-top:22px}
+  .check{width:76px;height:76px}
+  .check circle{fill:var(--pine-soft)}
+  .check path{stroke:var(--pine-deep);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .success-card h2{margin:12px 0 4px}
+  .success-card p{color:var(--muted);margin:0 0 18px}
+  #again-btn{width:100%;max-width:340px}
+  .device-list-wrap{margin-top:22px;text-align:left}
+  .device-list-wrap h3{color:var(--pine-deep);margin-bottom:4px}
+  #device-list{margin:6px 0 0;padding:0 0 0 2px;list-style:none}
+  #device-list li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+  #device-list li:last-child{border-bottom:none}
+
+  /* ---------- nav footer ---------- */
+  .nav{position:sticky;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .nav-inner{max-width:640px;margin:0 auto;display:flex;gap:10px}
+  #next-btn{flex:1}
+
+  /* ---------- modal ---------- */
+  .overlay{position:fixed;inset:0;z-index:100;background:rgba(30,22,12,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal{max-width:430px;width:100%;padding:18px}
+  .modal h3{font-size:18px;margin:0 0 8px}
+  .modal p{margin:0;font-size:15px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3.5" y="8" width="17" height="4.5" rx="1"></rect>
+        <path d="M5.5 12.5V20h13v-7.5M12 8v12"></path>
+        <path d="M12 8S10.4 4 8 4a2.4 2.4 0 0 0 0 4.8H12zm0 0s1.6-4 4-4a2.4 2.4 0 0 1 0 4.8H12z"></path>
+      </svg>
+      <div>
+        <h1>Christmas Party</h1>
+        <p class="tagline">Ticket entry &middot; 10 tickets per adult</p>
+      </div>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span>
+    </div>
+    <div class="step-label" id="step-label">Step 1 of 4 &middot; Your name</div>
+  </div>
+  <div class="counter" id="counter" hidden aria-live="polite">
+    <span class="counter-dot" aria-hidden="true"></span>
+    <span id="counter-text">10 of 10 tickets left</span>
+  </div>
+</div>
+
+<main class="wrap">
+  <noscript><p style="padding:20px 0">This form needs JavaScript enabled to work. Please enable it and reload the page.</p></noscript>
+
+  <!-- STEP 1: NAME -->
+  <section id="step-name">
+    <h2>Who&rsquo;s submitting?</h2>
+    <p class="hint">One entry per adult. Everyone gets 10 tickets for the drawings.</p>
+    <div id="name-groups">
+      <div class="group">
+        <h3>Employees</h3>
+        <div class="name-grid" id="group-employees"></div>
+      </div>
+      <div class="group">
+        <h3>Spouses &amp; Guests</h3>
+        <div class="name-grid" id="group-guests"></div>
+      </div>
+      <div class="group">
+        <button type="button" class="name-btn custom" id="custom-option">My name isn&rsquo;t on the list</button>
+        <div id="custom-wrap" hidden>
+          <label for="custom-name">Type your name</label>
+          <input id="custom-name" type="text" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="First and last name">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: PRIZES -->
+  <section id="step-prizes" hidden>
+    <h2>Spend your 10 tickets</h2>
+    <p class="hint">Tap <strong>+</strong> to put a ticket on a prize you want &mdash; up to 3 per prize. You must place all 10 to continue.</p>
+    <div class="card" id="prize-list"></div>
+  </section>
+
+  <!-- STEP 3: GIFT CARDS -->
+  <section id="step-giftcards" hidden>
+    <h2>Rank the gift cards</h2>
+    <p class="hint" id="gc-hint">Tap the cards in order &mdash; 1st is the one you&rsquo;d most like. Tap a ranked card to remove it. Rank all 7 to continue.</p>
+    <div id="gc-zone">
+      <h3 class="zone-title">Your ranking <span class="zone-count" id="rank-count">0 / 7</span></h3>
+      <div class="card" id="ranked-list"></div>
+      <p class="hint" id="ranked-empty">Nothing ranked yet &mdash; tap cards below to start.</p>
+      <h3 class="zone-title">Tap to rank</h3>
+      <div class="card" id="available-list"></div>
+    </div>
+    <p class="done-note" id="gc-done" hidden>&#10003; All gift cards ranked &mdash; continue when you&rsquo;re ready.</p>
+  </section>
+
+  <!-- STEP 4: SUBMIT -->
+  <section id="step-submit" hidden>
+    <h2>Review &amp; submit</h2>
+    <div class="banner" id="not-connected" hidden>
+      <strong>Submission system not connected yet.</strong>
+      This form is finished and everything you&rsquo;ve entered is safe &mdash; but the party&rsquo;s submission backend hasn&rsquo;t been hooked up yet. Once it is, the submit button will start sending entries.
+    </div>
+    <div class="card" id="summary"></div>
+    <div class="panel error" id="error-panel" hidden>
+      <strong>Submission failed.</strong>
+      <p id="error-msg"></p>
+      <p>Your answers are safe on this page &mdash; nothing was lost. Try again, or copy the summary below and send it to Skyler.</p>
+      <textarea id="summary-text" readonly rows="12" aria-label="Plain-text summary of your entries"></textarea>
+      <div class="row">
+        <button type="button" class="btn primary" id="retry-btn">Retry submission</button>
+        <button type="button" class="btn ghost" id="copy-btn">Copy summary</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5: SUCCESS -->
+  <section id="step-success" hidden>
+    <div class="card success-card">
+      <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
+        <circle cx="26" cy="26" r="25"></circle>
+        <path d="M14 27l8 8 16-16"></path>
+      </svg>
+      <h2>Thanks, <span id="success-name"></span>!</h2>
+      <p>Your 10 tickets are in. Good luck at the party!</p>
+      <button type="button" class="btn primary" id="again-btn">Submit for someone else</button>
+      <div class="device-list-wrap">
+        <h3>Submitted from this device</h3>
+        <ul id="device-list"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="nav" id="nav">
+  <div class="nav-inner">
+    <button type="button" class="btn ghost" id="back-btn" hidden>Back</button>
+    <button type="button" class="btn primary" id="next-btn" disabled>Continue</button>
+  </div>
+</footer>
+
+<div class="overlay" id="modal-overlay" hidden>
+  <div class="modal card" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-msg">
+    <h3 id="modal-title">Already submitted?</h3>
+    <p id="modal-msg"></p>
+    <div class="row">
+      <button type="button" class="btn ghost" id="modal-cancel">Go back</button>
+      <button type="button" class="btn primary" id="modal-confirm">Submit anyway</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ================================ CONFIG ================================
+   All editable data lives here (identical shape to the drawing page).
+   Fill backendUrl at deploy time with the Google Apps Script /exec URL.
+   ====================================================================== */
+const CONFIG = {
+  backendUrl: "",   // Apps Script /exec URL — filled at deploy time
+  drawKey: "",      // secret key for the drawing screen (unused on this page)
+
+  // People (37). g = "employee" | "guest"
+  names: [
+    // Employees (22)
+    {n:"Tony Arend", g:"employee"},
+    {n:"John Bowman", g:"employee"},
+    {n:"Matt Burton", g:"employee"},
+    {n:"Madi Cook", g:"employee"},
+    {n:"Karlee Dunaway", g:"employee"},
+    {n:"Rhett Evans", g:"employee"},
+    {n:"Lenny Fuller", g:"employee"},
+    {n:"Ryan Harmon", g:"employee"},
+    {n:"Sue Jones", g:"employee"},
+    {n:"Devonn Kingery", g:"employee"},
+    {n:"Dillon Kirk", g:"employee"},
+    {n:"Jim Lockhart", g:"employee"},
+    {n:"Matt McCarty", g:"employee"},
+    {n:"Byron Mesnard", g:"employee"},
+    {n:"Dalton Overbeck", g:"employee"},
+    {n:"Dylan Overbeck", g:"employee"},
+    {n:"Chad Parish", g:"employee"},
+    {n:"Cole Phillips", g:"employee"},
+    {n:"Eli Riley", g:"employee"},
+    {n:"Ryan Spain", g:"employee"},
+    {n:"Trey Walker", g:"employee"},
+    {n:"Michael Will", g:"employee"},
+    // Spouses & guests (15)
+    {n:"Darla Arend", g:"guest"},
+    {n:"Kristyn Bowman", g:"guest"},
+    {n:"Taylor Evans", g:"guest"},
+    {n:"Shannon Fuller", g:"guest"},
+    {n:"Ashley Harmon", g:"guest"},
+    {n:"Tom Jones", g:"guest"},
+    {n:"Kayla", g:"guest"},            // last name TBC
+    {n:"AnnaMay Markwell", g:"guest"},
+    {n:"Candra Allen", g:"guest"},
+    {n:"Samie Smith", g:"guest"},
+    {n:"Brooke Overbeck", g:"guest"},
+    {n:"Cailin Gilpin", g:"guest"},
+    {n:"Abigail Riley", g:"guest"},
+    {n:"Taylor Walker", g:"guest"},
+    {n:"Bridget Will", g:"guest"}
+  ],
+
+  // Prizes: 24 entries / 26 items. p10 and p24 are drawn twice (qty 2).
+  prizes: [
+    {id:"p01", name:"Ninja Slushie Machine", qty:1},
+    {id:"p02", name:"Dyson Supersonic Nural Hair Dryer — Special Edition, Red Velvet", qty:1},
+    {id:"p03", name:"Amazon Echo Show 21", qty:1},
+    {id:"p04", name:"TOTO Bidet", qty:1},
+    {id:"p05", name:"Massage Chair", qty:1},
+    {id:"p06", name:"32-Gun Safe", qty:1},
+    {id:"p07", name:"Snowblower", qty:1},
+    {id:"p08", name:"Blackstone Grill", qty:1},
+    {id:"p09", name:"Apple Watch", qty:1},
+    {id:"p10", name:"Lenovo IdeaPad Slim 3x Laptop — 15.3\" Touch, Snapdragon, 16GB/256GB", qty:2},
+    {id:"p11", name:"Xbox Series S — All-Digital, 512GB", qty:1},
+    {id:"p12", name:"PlayStation 5 Digital Slim — 825GB", qty:1},
+    {id:"p13", name:"Nintendo Switch 2 + Mario Kart World Bundle", qty:1},
+    {id:"p14", name:"Ninja CREAMi Scoop & Swirl Ice Cream Maker", qty:1},
+    {id:"p15", name:"Michael Kors Designer Bag & Wallet — Nutmeg/Dark Brown", qty:1},
+    {id:"p16", name:"Restaurant Gift Card Package", qty:1},
+    {id:"p17", name:"Charlie Berens Comedy Show — 2 Tickets at EPC", qty:1},
+    {id:"p18", name:"Bambu Lab P1S 3D Printer — AMS 2 Pro Combo", qty:1},
+    {id:"p19", name:"Dyson Airwrap Multistyler & Dryer — Limited Edition", qty:1},
+    {id:"p20", name:"Ray-Ban Meta Wayfarer Smart Glasses (Gen 2) — Transitions Grey, Matte Black", qty:1},
+    {id:"p21", name:"Huggie Earrings", qty:1},
+    {id:"p22", name:"Sapphire Earrings", qty:1},
+    {id:"p23", name:"Bracelet", qty:1},
+    {id:"p24", name:"PACKOUT Tool Box Set — 22\" Rolling + 22\" Large + 22\" Medium", qty:2}
+  ],
+
+  // Gift cards: 7 entries / 14 cards. g06 confirmed as a bundle (3 cards per bundle, 2 bundles).
+  giftcards: [
+    {id:"g01", label:"$400 Accuracy Firearms", qty:1},
+    {id:"g02", label:"$300 Nuxoll's", qty:2},
+    {id:"g03", label:"$300 McMahon Meats", qty:2},
+    {id:"g04", label:"$300 Spa", qty:1},
+    {id:"g05", label:"$200 Trampoline Park", qty:1},
+    {id:"g06", label:"$250 Bundle — $50 7 BREW + $100 Upper Deck + $100 Gabby (3 cards)", qty:2},
+    {id:"g07", label:"$250 Visa Gift Card", qty:5}
+  ]
+};
+
+/* ============================== Constants ============================== */
+const TICKETS_TOTAL = 10;
+const MAX_PER_PRIZE = 3;
+const LS_KEY = 'xmasParty.submitted.v1';
+const STEP_IDS = ['name', 'prizes', 'giftcards', 'submit'];
+const STEP_NAMES = ['Your name', 'Prizes', 'Gift cards', 'Submit'];
+
+/* ================================ State ================================ */
+const state = {
+  step: 1,
+  nameMode: null,        // 'list' | 'custom'
+  selectedName: null,
+  customName: '',
+  tickets: {},           // prizeId -> 0..3 (all prizes present, zeros included)
+  ranking: [],           // giftcard ids in preference order
+  submitting: false
+};
+CONFIG.prizes.forEach(p => { state.tickets[p.id] = 0; });
+
+const prizeById = {}, giftcardById = {};
+CONFIG.prizes.forEach(p => { prizeById[p.id] = p; });
+CONFIG.giftcards.forEach(g => { giftcardById[g.id] = g; });
+
+/* =============================== Helpers =============================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function totalTickets() { let t = 0; for (const id in state.tickets) t += state.tickets[id]; return t; }
+function ticketsLeft() { return TICKETS_TOTAL - totalTickets(); }
+function ordinal(n) { if (n === 1) return '1st'; if (n === 2) return '2nd'; if (n === 3) return '3rd'; return n + 'th'; }
+function backendReady() { return !!(CONFIG.backendUrl && String(CONFIG.backendUrl).trim()); }
+function normName(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function loadSubmitted() {
+  try { const v = JSON.parse(localStorage.getItem(LS_KEY)); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function saveSubmitted(list) { try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch (e) {} }
+function isDuplicate(payload) {
+  const who = normName(payload.nameCustom || payload.name);
+  if (!who) return false;
+  return loadSubmitted().some(x => normName(x) === who);
+}
+
+/* ============================== Name step ============================== */
+function renderNames() {
+  const submitted = {};
+  loadSubmitted().forEach(n => { submitted[normName(n)] = true; });
+  const boxes = { employee: $('#group-employees'), guest: $('#group-guests') };
+  boxes.employee.innerHTML = '';
+  boxes.guest.innerHTML = '';
+  CONFIG.names.forEach(person => {
+    const box = boxes[person.g] || boxes.guest;
+    const b = el('button', 'name-btn');
+    b.type = 'button';
+    b.setAttribute('data-name', person.n);
+    b.appendChild(el('span', 'name-text', person.n));
+    if (submitted[normName(person.n)]) b.appendChild(el('span', 'submitted-badge', '✓ submitted'));
+    if (state.nameMode === 'list' && state.selectedName === person.n) b.classList.add('selected');
+    box.appendChild(b);
+  });
+}
+function nameValid() {
+  if (state.nameMode === 'list') return !!state.selectedName;
+  if (state.nameMode === 'custom') return state.customName.trim().length > 0;
+  return false;
+}
+function selectName(name) {
+  state.nameMode = 'list';
+  state.selectedName = name;
+  $$('.name-btn[data-name]').forEach(b => b.classList.toggle('selected', b.getAttribute('data-name') === name));
+  $('#custom-option').classList.remove('selected');
+  $('#custom-wrap').hidden = true;
+  updateNav();
+}
+
+/* ============================= Prizes step ============================= */
+function renderPrizes() {
+  const list = $('#prize-list');
+  list.innerHTML = '';
+  CONFIG.prizes.forEach(p => {
+    const row = el('div', 'prize');
+    row.setAttribute('data-pid', p.id);
+    const info = el('div', 'prize-info');
+    info.appendChild(el('div', 'prize-name', p.name));
+    if (p.qty > 1) info.appendChild(el('div', 'avail-note', '(' + p.qty + ' available)'));
+    const ctrl = el('div', 'stepper');
+    const minus = el('button', 'step-btn minus', '−');
+    minus.type = 'button';
+    minus.setAttribute('aria-label', 'Remove one ticket from ' + p.name);
+    const qty = el('span', 'qty', '0');
+    const plus = el('button', 'step-btn plus', '+');
+    plus.type = 'button';
+    plus.setAttribute('aria-label', 'Add one ticket to ' + p.name);
+    ctrl.appendChild(minus); ctrl.appendChild(qty); ctrl.appendChild(plus);
+    row.appendChild(info); row.appendChild(ctrl);
+    list.appendChild(row);
+  });
+  updateAllPrizeRows();
+}
+function updateAllPrizeRows() { CONFIG.prizes.forEach(p => updatePrizeRow(p.id)); }
+function updatePrizeRow(id) {
+  const row = document.querySelector('[data-pid="' + id + '"]');
+  if (!row) return;
+  const q = state.tickets[id] || 0;
+  row.querySelector('.qty').textContent = q;
+  const left = ticketsLeft();
+  row.querySelector('.plus').disabled = (q >= MAX_PER_PRIZE || left <= 0);
+  row.querySelector('.minus').disabled = (q <= 0);
+  row.classList.toggle('has-tickets', q > 0);
+}
+function changeQty(id, delta) {
+  const q = state.tickets[id] || 0;
+  const nq = q + delta;
+  if (nq < 0 || nq > MAX_PER_PRIZE) return;          // hard cap: 0–3 per prize
+  if (delta > 0 && ticketsLeft() <= 0) return;        // hard cap: 10 total
+  state.tickets[id] = nq;
+  updateAllPrizeRows();
+  updateCounter();
+  updateNav();
+}
+function updateCounter() {
+  const left = ticketsLeft();
+  const c = $('#counter'), t = $('#counter-text');
+  if (left > 0) { t.textContent = left + ' of ' + TICKETS_TOTAL + ' tickets left'; c.classList.remove('done'); }
+  else { t.textContent = 'All ' + TICKETS_TOTAL + ' tickets placed ✓'; c.classList.add('done'); }
+}
+
+/* =========================== Gift cards step =========================== */
+function renderGiftcards() {
+  const ranked = $('#ranked-list'), avail = $('#available-list');
+  ranked.innerHTML = '';
+  avail.innerHTML = '';
+  state.ranking.forEach((gid, i) => {
+    const g = giftcardById[gid];
+    const item = el('button', 'gc-item ranked');
+    item.type = 'button';
+    item.setAttribute('data-gid', gid);
+    item.setAttribute('aria-label', ordinal(i + 1) + ' choice: ' + (g ? g.label : gid) + '. Tap to remove from ranking.');
+    item.appendChild(el('span', 'rank-badge', ordinal(i + 1)));
+    item.appendChild(el('span', 'gc-label', g ? g.label : gid));
+    if (g && g.qty > 1) item.appendChild(el('span', 'gc-qty', '(' + g.qty + ' available)'));
+    item.appendChild(el('span', 'gc-remove', '×'));
+    ranked.appendChild(item);
+  });
+  CONFIG.giftcards.forEach(g => {
+    if (state.ranking.indexOf(g.id) !== -1) return;
+    const item = el('button', 'gc-item');
+    item.type = 'button';
+    item.setAttribute('data-gid', g.id);
+    item.setAttribute('aria-label', 'Add ' + g.label + ' to ranking');
+    item.appendChild(el('span', 'rank-badge empty', '+'));
+    item.appendChild(el('span', 'gc-label', g.label));
+    if (g.qty > 1) item.appendChild(el('span', 'gc-qty', '(' + g.qty + ' available)'));
+    avail.appendChild(item);
+  });
+  if (!avail.children.length) {
+    avail.appendChild(el('div', 'zone-empty', 'All ranked ✓ — tap a ranked card above to change your order.'));
+  }
+  $('#ranked-empty').hidden = state.ranking.length > 0;
+  $('#rank-count').textContent = state.ranking.length + ' / ' + CONFIG.giftcards.length;
+  $('#gc-done').hidden = (state.ranking.length !== CONFIG.giftcards.length);
+  updateNav();
+}
+
+/* ============================ Submit step ============================== */
+function displayName(payload) {
+  return (payload.nameCustom && payload.nameCustom.trim()) ? payload.nameCustom.trim() : payload.name;
+}
+function buildPayload() {
+  const custom = state.nameMode === 'custom';
+  const tickets = {};
+  for (const p of CONFIG.prizes) tickets[p.id] = state.tickets[p.id] || 0;
+  return {
+    v: 1,
+    name: custom ? '' : (state.selectedName || ''),
+    nameCustom: custom ? state.customName.trim() : '',
+    tickets: tickets,
+    giftcardRanking: state.ranking.slice()
+  };
+}
+function renderSummary() {
+  const box = $('#summary');
+  box.innerHTML = '';
+  const whoRow = el('div', 'sum-row');
+  whoRow.appendChild(el('div', 'sum-label', 'Submitting as'));
+  const who = state.nameMode === 'custom'
+    ? (state.customName.trim() + ' (not on the list)')
+    : (state.selectedName || '—');
+  whoRow.appendChild(el('div', 'sum-value', who));
+  box.appendChild(whoRow);
+
+  box.appendChild(el('div', 'sum-sep'));
+  const tRow = el('div', 'sum-row');
+  tRow.appendChild(el('div', 'sum-label', 'Tickets (' + TICKETS_TOTAL + ' total)'));
+  const ul = el('ul', 'sum-list');
+  let any = false;
+  CONFIG.prizes.forEach(p => {
+    const q = state.tickets[p.id] || 0;
+    if (q > 0) { any = true; ul.appendChild(el('li', null, p.name + ' — ' + q)); }
+  });
+  if (!any) ul.appendChild(el('li', null, '(none placed)'));
+  tRow.appendChild(ul);
+  box.appendChild(tRow);
+
+  box.appendChild(el('div', 'sum-sep'));
+  const gRow = el('div', 'sum-row');
+  gRow.appendChild(el('div', 'sum-label', 'Gift card ranking (1st = most wanted)'));
+  const ol = el('ol', 'sum-list');
+  state.ranking.forEach(gid => {
+    const g = giftcardById[gid];
+    ol.appendChild(el('li', null, g ? g.label : gid));
+  });
+  gRow.appendChild(ol);
+  box.appendChild(gRow);
+}
+function plainSummary(payload) {
+  const lines = [];
+  lines.push('Christmas Party — ticket entry');
+  lines.push('Name: ' + displayName(payload) + (payload.nameCustom ? ' (not on the list)' : ''));
+  try { lines.push('Prepared: ' + new Date().toLocaleString()); } catch (e) {}
+  lines.push('');
+  lines.push('Tickets (' + totalTickets() + ' of ' + TICKETS_TOTAL + '):');
+  CONFIG.prizes.forEach(p => {
+    const q = payload.tickets[p.id] || 0;
+    if (q > 0) lines.push('  ' + p.id + '  ' + p.name + '  x' + q);
+  });
+  lines.push('');
+  lines.push('Gift card ranking (1st = most wanted):');
+  payload.giftcardRanking.forEach((gid, i) => {
+    const g = giftcardById[gid];
+    lines.push('  ' + (i + 1) + '. ' + gid + '  ' + (g ? g.label : gid));
+  });
+  return lines.join('\n');
+}
+function onSubmitClick() {
+  if (!backendReady()) { $('#not-connected').hidden = false; return; }
+  if (!nameValid()) { showStep(1); return; }
+  if (totalTickets() !== TICKETS_TOTAL) { showStep(2); return; }
+  if (state.ranking.length !== CONFIG.giftcards.length) { showStep(3); return; }
+  const payload = buildPayload();
+  if (isDuplicate(payload)) { openDupModal(payload); return; }
+  doSubmit(payload);
+}
+async function doSubmit(payload) {
+  if (state.submitting) return;
+  state.submitting = true;
+  $('#error-panel').hidden = true;
+  const btn = $('#next-btn');
+  btn.textContent = 'Submitting…';
+  btn.disabled = true;
+  try {
+    const res = await fetch(CONFIG.backendUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (res.ok && data && data.ok === true) {
+      onSuccess(payload);
+    } else if (data && data.ok === false) {
+      onFailure(payload, 'The submission system said no: ' + (data.error || 'unknown reason') + '.');
+    } else {
+      onFailure(payload, 'Unexpected response from the submission system (HTTP ' + res.status + ').');
+    }
+  } catch (err) {
+    onFailure(payload, 'Could not reach the submission system' + (err && err.message ? ' (' + err.message + ')' : '') + '. Your connection may be down.');
+  } finally {
+    state.submitting = false;
+    updateNav();
+  }
+}
+function onSuccess(payload) {
+  const who = displayName(payload);
+  const list = loadSubmitted();
+  list.push(who);
+  saveSubmitted(list);
+  renderNames();
+  $('#success-name').textContent = who;
+  renderDeviceList();
+  showStep(5);
+}
+function onFailure(payload, detail) {
+  $('#error-msg').textContent = detail;
+  $('#summary-text').value = plainSummary(payload);
+  $('#error-panel').hidden = false;
+  try { $('#error-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+function renderDeviceList() {
+  const ul = $('#device-list');
+  ul.innerHTML = '';
+  const list = loadSubmitted();
+  if (!list.length) { ul.appendChild(el('li', null, 'No submissions yet from this device.')); return; }
+  list.forEach(n => ul.appendChild(el('li', null, n)));
+}
+function openDupModal(payload) {
+  const who = displayName(payload);
+  $('#modal-msg').textContent = 'You have already submitted from this device as “' + who + '”. ' +
+    'If this is the same person, go back and pick a different name. Submit anyway?';
+  $('#modal-overlay').hidden = false;
+  $('#modal-confirm').onclick = () => {
+    $('#modal-overlay').hidden = true;
+    doSubmit(payload);
+  };
+  $('#modal-cancel').onclick = () => {
+    $('#modal-overlay').hidden = true;
+    showStep(1);
+  };
+}
+
+/* ============================ Navigation =============================== */
+function updateNav() {
+  const n = state.step;
+  if (n === 5) { $('#nav').hidden = true; return; }
+  $('#nav').hidden = false;
+  $('#back-btn').hidden = (n === 1);
+  const btn = $('#next-btn');
+  if (state.submitting) { btn.disabled = true; return; }
+  if (n === 1) { btn.textContent = 'Continue'; btn.disabled = !nameValid(); }
+  else if (n === 2) { btn.textContent = 'Continue'; btn.disabled = (totalTickets() !== TICKETS_TOTAL); }
+  else if (n === 3) { btn.textContent = 'Continue'; btn.disabled = (state.ranking.length !== CONFIG.giftcards.length); }
+  else {
+    if (backendReady()) { btn.textContent = 'Submit my tickets'; btn.disabled = false; }
+    else { btn.textContent = 'Submission not connected'; btn.disabled = true; }
+  }
+}
+function showStep(n) {
+  state.step = n;
+  for (let i = 1; i <= 4; i++) $('#step-' + STEP_IDS[i - 1]).hidden = (n !== i);
+  $('#step-success').hidden = (n !== 5);
+  $('#nav').hidden = (n === 5);
+  $('#counter').hidden = (n !== 2);
+  $$('.progress .seg').forEach((s, i) => s.classList.toggle('on', n === 5 ? true : i < n));
+  $('#step-label').textContent = (n === 5) ? 'Done' : ('Step ' + n + ' of 4 · ' + STEP_NAMES[n - 1]);
+  if (n === 4) {
+    renderSummary();
+    $('#error-panel').hidden = true;
+    $('#not-connected').hidden = backendReady();
+  }
+  updateNav();
+  window.scrollTo(0, 0);
+}
+function resetForm() {
+  state.nameMode = null;
+  state.selectedName = null;
+  state.customName = '';
+  for (const id in state.tickets) state.tickets[id] = 0;
+  state.ranking = [];
+  $('#custom-name').value = '';
+  $('#custom-wrap').hidden = true;
+  $('#custom-option').classList.remove('selected');
+  $('#error-panel').hidden = true;
+  renderNames();
+  renderPrizes();
+  renderGiftcards();
+  updateCounter();
+  showStep(1);
+}
+
+/* =============================== Wiring ================================ */
+$('#name-groups').addEventListener('click', e => {
+  const btn = e.target.closest('.name-btn');
+  if (!btn) return;
+  if (btn.id === 'custom-option') return; // handled below
+  selectName(btn.getAttribute('data-name'));
+});
+$('#custom-option').addEventListener('click', () => {
+  state.nameMode = 'custom';
+  state.selectedName = null;
+  $$('.name-btn[data-name]').forEach(b => b.classList.remove('selected'));
+  $('#custom-option').classList.add('selected');
+  $('#custom-wrap').hidden = false;
+  $('#custom-name').focus();
+  updateNav();
+});
+$('#custom-name').addEventListener('input', e => {
+  state.customName = e.target.value;
+  updateNav();
+});
+$('#prize-list').addEventListener('click', e => {
+  const btn = e.target.closest('.step-btn');
+  if (!btn) return;
+  const row = e.target.closest('.prize');
+  if (!row) return;
+  changeQty(row.getAttribute('data-pid'), btn.classList.contains('plus') ? 1 : -1);
+});
+$('#gc-zone').addEventListener('click', e => {
+  const item = e.target.closest('.gc-item');
+  if (!item) return;
+  const gid = item.getAttribute('data-gid');
+  if (item.classList.contains('ranked')) {
+    state.ranking = state.ranking.filter(x => x !== gid);
+  } else if (state.ranking.indexOf(gid) === -1) {
+    state.ranking.push(gid);
+  }
+  renderGiftcards();
+});
+$('#back-btn').addEventListener('click', () => { if (state.step > 1) showStep(state.step - 1); });
+$('#next-btn').addEventListener('click', () => {
+  const n = state.step;
+  if (n === 1) { if (nameValid()) showStep(2); }
+  else if (n === 2) { if (totalTickets() === TICKETS_TOTAL) showStep(3); }
+  else if (n === 3) { if (state.ranking.length === CONFIG.giftcards.length) showStep(4); }
+  else if (n === 4) { onSubmitClick(); }
+});
+$('#retry-btn').addEventListener('click', () => {
+  $('#error-panel').hidden = true;
+  onSubmitClick();
+});
+$('#copy-btn').addEventListener('click', async () => {
+  const ta = $('#summary-text');
+  const text = ta.value;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch (e) {
+    try {
+      ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch (e2) { ok = false; }
+  }
+  $('#copy-btn').textContent = ok ? 'Copied ✓' : 'Select the text & copy';
+  setTimeout(() => { $('#copy-btn').textContent = 'Copy summary'; }, 2500);
+});
+$('#again-btn').addEventListener('click', resetForm);
+
+/* ================================ Init ================================= */
+$('#gc-hint').innerHTML = 'Tap the cards in order &mdash; 1st is the one you&rsquo;d most like. Tap a ranked card to remove it. Rank all ' + CONFIG.giftcards.length + ' to continue.';
+renderNames();
+renderPrizes();
+renderGiftcards();
+updateCounter();
+showStep(1);
+</script>
+</body>
+</html>

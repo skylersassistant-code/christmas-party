@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Christmas Party — Live Drawing</title>
+<style>
+/* ============ Theme: dark, projector/TV friendly, large type ============ */
+:root{
+  --bg:#0a0f1a; --panel:#121a2c; --panel2:#0d1524; --line:#243352;
+  --text:#eaf0fb; --muted:#9dabc7; --faint:#6b7994;
+  --gold:#f6c453; --gold2:#ffdf9e; --green:#43d68b; --red:#ff7a7a; --blue:#6ea8fe;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:18px; line-height:1.45;
+  display:flex; flex-direction:column; min-height:100vh;
+}
+button{font:inherit; cursor:pointer;}
+button:disabled{cursor:not-allowed; opacity:.45;}
+
+/* ---------- header ---------- */
+header{
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px;
+  padding:14px 22px; background:var(--panel2); border-bottom:1px solid var(--line);
+}
+.brand{font-size:24px; font-weight:800; letter-spacing:.2px; white-space:nowrap;}
+.brand small{display:block; font-size:13px; font-weight:500; color:var(--muted); letter-spacing:.6px; text-transform:uppercase;}
+.tabs{display:flex; gap:8px; flex-wrap:wrap;}
+.tabs button{
+  background:transparent; color:var(--muted); border:1px solid var(--line);
+  padding:8px 16px; border-radius:999px; font-size:16px; font-weight:600;
+}
+.tabs button.active{background:var(--gold); border-color:var(--gold); color:#20160a;}
+.hstats{margin-left:auto; display:flex; gap:18px; flex-wrap:wrap; font-size:15px; color:var(--muted);}
+.hstats b{color:var(--text); font-size:17px;}
+.hstats .saved{color:var(--green);}
+
+/* ---------- layout ---------- */
+main{flex:1; padding:18px 22px; width:100%; max-width:1760px; margin:0 auto;}
+section.phase{display:none;}
+section.phase.active{display:block;}
+.grid3{display:grid; grid-template-columns:400px minmax(0,1fr) 380px; gap:16px; align-items:start;}
+.grid3b{display:grid; grid-template-columns:360px minmax(0,1fr) 400px; gap:16px; align-items:start;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start;}
+@media (max-width:1250px){
+  .grid3,.grid3b,.grid2{grid-template-columns:1fr;}
+}
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px;}
+.panel h3{font-size:15px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-bottom:10px;}
+.scroll{max-height:62vh; overflow-y:auto; scrollbar-width:thin;}
+
+/* ---------- footer ---------- */
+footer{
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+  padding:12px 22px; background:var(--panel2); border-top:1px solid var(--line);
+  position:sticky; bottom:0;
+}
+footer .spacer{flex:1;}
+.fbtn{
+  background:var(--panel); color:var(--text); border:1px solid var(--line);
+  padding:10px 18px; border-radius:10px; font-size:16px; font-weight:600;
+}
+.fbtn:hover:not(:disabled){border-color:var(--blue);}
+.fbtn.danger:hover:not(:disabled){border-color:var(--red); color:var(--red);}
+#save-indicator{font-size:14px; color:var(--faint);}
+
+/* ---------- lobby ---------- */
+.lobby-top{display:flex; flex-wrap:wrap; gap:16px; align-items:stretch; margin-bottom:16px;}
+.stat-cards{display:flex; gap:12px; flex-wrap:wrap; flex:1;}
+.stat-card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 20px; min-width:150px;}
+.stat-card .num{font-size:34px; font-weight:800; color:var(--gold);}
+.stat-card .lbl{font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px;}
+.btn-start{
+  background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#20160a;
+  border:none; border-radius:14px; padding:18px 34px; font-size:22px; font-weight:800;
+  box-shadow:0 4px 24px rgba(246,196,83,.25);
+}
+.notes{list-style:none; display:flex; flex-direction:column; gap:8px;}
+.notes li{padding:10px 14px; border-radius:10px; background:var(--panel2); border:1px solid var(--line); font-size:16px;}
+.notes li.warn{border-color:rgba(255,122,122,.5); background:rgba(255,122,122,.08);}
+.notes li.ok{border-color:rgba(67,214,139,.4); background:rgba(67,214,139,.07);}
+.notes li b{color:var(--gold);}
+.howto{font-size:15px; color:var(--muted); margin-top:14px;}
+.howto li{margin:4px 0 4px 20px;}
+
+/* ---------- prize queue ---------- */
+.q-row{
+  display:flex; gap:10px; align-items:baseline; padding:9px 12px; border-radius:10px;
+  border:1px solid transparent; margin-bottom:4px; background:var(--panel2);
+}
+.q-row .q-no{color:var(--faint); font-weight:700; min-width:30px; text-align:right; font-size:15px;}
+.q-row .q-name{flex:1; font-size:16px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.q-row .q-meta{font-size:13.5px; color:var(--muted); white-space:nowrap;}
+.q-row .q-tag{font-size:12.5px; font-weight:700; color:var(--blue); white-space:nowrap;}
+.q-row.current{border-color:var(--gold); background:rgba(246,196,83,.10); box-shadow:0 0 0 1px rgba(246,196,83,.35);}
+.q-row.current .q-no{color:var(--gold);}
+.q-row.done{opacity:.55;}
+.q-row.skipped{opacity:.45;}
+.q-row .q-win{font-size:13.5px; color:var(--green); font-weight:700; white-space:nowrap;}
+
+/* ---------- stage ---------- */
+.stage{display:flex; flex-direction:column; gap:14px; min-height:60vh; justify-content:center;}
+.stage-kicker{font-size:16px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;}
+.stage-kicker .slot-label{color:var(--blue); font-weight:700;}
+.stage-prize{font-size:clamp(30px,3.4vw,46px); font-weight:800; line-height:1.15;}
+.stage-stats{font-size:19px; color:var(--muted);}
+.stage-stats b{color:var(--text);}
+#anim-area{
+  min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:6px; text-align:center; padding:10px;
+}
+.anim-name{font-size:clamp(34px,5vw,64px); font-weight:800; color:var(--muted); word-break:break-word;}
+.anim-name.rolling{color:var(--text); opacity:.85;}
+.anim-name.revealed{
+  color:var(--gold); text-shadow:0 0 34px rgba(246,196,83,.55);
+  animation:pop .45s ease-out;
+}
+@keyframes pop{0%{transform:scale(.6); opacity:0;} 70%{transform:scale(1.08);} 100%{transform:scale(1); opacity:1;}}
+.anim-sub{font-size:18px; color:var(--muted); min-height:24px;}
+.btn-draw{
+  background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#20160a;
+  border:none; border-radius:16px; padding:20px 30px; font-size:26px; font-weight:800;
+  box-shadow:0 6px 30px rgba(246,196,83,.3); width:100%;
+}
+.btn-draw.secondary{background:var(--panel2); color:var(--text); border:1px solid var(--line); box-shadow:none; font-size:20px;}
+.key-hint{font-size:15px; font-weight:600; opacity:.65; margin-left:10px;}
+#stage-note{font-size:16px; color:var(--muted); text-align:center; min-height:22px;}
+#stage-note.warn{color:var(--red); font-weight:600;}
+
+/* ---------- winners list ---------- */
+.w-row{display:flex; gap:10px; padding:8px 10px; border-bottom:1px solid var(--line); align-items:baseline;}
+.w-row:last-child{border-bottom:none;}
+.w-row .w-no{color:var(--faint); font-size:14px; min-width:26px; text-align:right;}
+.w-row .w-body{flex:1;}
+.w-row .w-prize{font-size:14px; color:var(--muted);}
+.w-row .w-name{font-size:19px; font-weight:800; color:var(--gold2);}
+.w-row .w-tag{font-size:12.5px; color:var(--blue); font-weight:700;}
+
+/* ---------- gift cards ---------- */
+.banner{padding:12px 16px; border-radius:12px; font-size:17px; font-weight:600; margin-bottom:14px;}
+.banner.red{background:rgba(255,122,122,.12); border:1px solid rgba(255,122,122,.55); color:#ffc9c9;}
+.banner.gold{background:rgba(246,196,83,.10); border:1px solid rgba(246,196,83,.5); color:var(--gold2);}
+.banner.green{background:rgba(67,214,139,.10); border:1px solid rgba(67,214,139,.45); color:#b8f0d5;}
+.person-btn{
+  display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left;
+  background:var(--panel2); color:var(--text); border:1px solid var(--line);
+  border-radius:12px; padding:12px 16px; margin-bottom:8px; font-size:18px; font-weight:700;
+}
+.person-btn:hover:not(:disabled){border-color:var(--gold);}
+.person-btn .p-sub{font-size:13.5px; color:var(--muted); font-weight:500; white-space:nowrap;}
+.stock-row{display:flex; justify-content:space-between; gap:10px; padding:8px 4px; border-bottom:1px solid var(--line); font-size:17px;}
+.stock-row:last-child{border-bottom:none;}
+.stock-row .s-left{font-weight:800; color:var(--green); white-space:nowrap;}
+.stock-row.out .s-left{color:var(--red);}
+.stock-row.out .s-label{color:var(--faint); text-decoration:line-through;}
+.gift-big{display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center; min-height:34vh; justify-content:center;}
+.gift-big .g-name{font-size:clamp(34px,4.6vw,58px); font-weight:800; color:var(--gold);}
+.gift-big .g-card{font-size:clamp(26px,3.4vw,44px); font-weight:800; color:var(--gold2);}
+.gift-big .g-note{font-size:17px; color:var(--muted); max-width:640px;}
+.g-row{display:flex; justify-content:space-between; gap:10px; padding:8px 4px; border-bottom:1px solid var(--line); font-size:16.5px;}
+.g-row:last-child{border-bottom:none;}
+.g-row .g-who{font-weight:700;}
+.g-row .g-what{color:var(--gold2); font-weight:600; text-align:right;}
+.g-row .g-walk{display:block; font-size:13px; color:var(--muted); font-weight:500;}
+
+/* ---------- summary ---------- */
+.sum-sec{margin-bottom:18px;}
+.sum-sec h3{font-size:15px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-bottom:8px;}
+.sum-item{padding:7px 4px; border-bottom:1px solid var(--line); font-size:17px; display:flex; gap:10px;}
+.sum-item .s-prize{color:var(--muted); flex:1;}
+.sum-item .s-who{font-weight:800; color:var(--gold2); white-space:nowrap;}
+.sum-item.undrawn .s-who{color:var(--red); font-weight:600;}
+
+/* ---------- modals & toast ---------- */
+.modal-backdrop{
+  position:fixed; inset:0; background:rgba(4,7,13,.78); display:flex;
+  align-items:center; justify-content:center; padding:20px; z-index:50;
+}
+.modal{
+  background:var(--panel); border:1px solid var(--line); border-radius:16px;
+  padding:22px; width:100%; max-width:760px; max-height:88vh; overflow-y:auto;
+}
+.modal h2{font-size:22px; margin-bottom:8px;}
+.modal-help{font-size:15px; color:var(--muted); margin-bottom:12px;}
+.modal textarea{
+  width:100%; background:var(--panel2); color:var(--text); border:1px solid var(--line);
+  border-radius:10px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px; resize:vertical;
+}
+.modal-row{display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;}
+.modal-row.right{justify-content:flex-end;}
+.modal-msg{font-size:15px; margin-top:10px; min-height:20px;}
+.modal-msg.err{color:var(--red); font-weight:600;}
+.modal-msg.ok{color:var(--green); font-weight:600;}
+.mbtn{padding:11px 20px; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:16px; font-weight:700;}
+.mbtn.primary{background:var(--gold); border-color:var(--gold); color:#20160a;}
+.mbtn.danger{background:transparent; border-color:var(--red); color:var(--red);}
+#toast{
+  position:fixed; left:50%; bottom:86px; transform:translateX(-50%);
+  background:var(--panel); border:1px solid var(--line); color:var(--text);
+  padding:12px 22px; border-radius:12px; font-size:17px; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity .25s; z-index:60; max-width:80vw; text-align:center;
+}
+#toast.show{opacity:1;}
+#toast.err{border-color:var(--red); color:#ffc9c9;}
+.empty-note{color:var(--muted); font-size:17px; padding:30px 10px; text-align:center;}
+</style>
+</head>
+<body>
+<noscript><p style="padding:30px;">This drawing screen needs JavaScript enabled.</p></noscript>
+
+<header>
+  <div class="brand">🎄 Christmas Party <small>Live Drawing Screen</small></div>
+  <nav class="tabs" id="tabs">
+    <button data-action="phase" data-phase="lobby">Lobby</button>
+    <button data-action="phase" data-phase="prizes">Prizes</button>
+    <button data-action="phase" data-phase="gifts">Gift cards</button>
+    <button data-action="phase" data-phase="summary">Summary</button>
+  </nav>
+  <div class="hstats">
+    <span>Entries <b id="hs-entries">0</b></span>
+    <span>Adults <b id="hs-adults">0</b></span>
+    <span>Items drawn <b id="hs-drawn">0/26</b></span>
+    <span>Cards given <b id="hs-cards">0/14</b></span>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ LOBBY ============ -->
+  <section class="phase" id="phase-lobby">
+    <div class="lobby-top">
+      <div class="stat-cards" id="lobby-cards"></div>
+      <button class="btn-start" id="btn-start" data-action="phase" data-phase="prizes">▶ Start drawing</button>
+    </div>
+    <div class="panel">
+      <h3>Sanity checks &amp; notes</h3>
+      <ul class="notes" id="lobby-notes"></ul>
+      <ol class="howto">
+        <li>Load tonight's entries: <b>Refresh entries</b> (from the sheet backend) or <b>Import JSON</b> (a .json file of the same shape).</li>
+        <li>Press <b>Start drawing</b>. Prizes draw in order of total tickets received.</li>
+        <li>Press <b>space</b> (or the big button) to draw. One item per person — winners sit out later draws.</li>
+        <li>After all prizes: <b>Gift cards</b> tab — tap a name, or hit random.</li>
+        <li>Mistake? <b>Undo last action</b> fixes it. <b>Reset all</b> starts over (asks first).</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ PRIZES ============ -->
+  <section class="phase" id="phase-prizes">
+    <div class="grid3">
+      <div class="panel">
+        <h3>Draw queue — ordered by total tickets received</h3>
+        <div class="scroll" id="queue-list"></div>
+      </div>
+      <div class="panel stage" id="stage"></div>
+      <div class="panel">
+        <h3>Winners so far (<span id="w-count">0</span>)</h3>
+        <div class="scroll" id="winners-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GIFT CARDS ============ -->
+  <section class="phase" id="phase-gifts">
+    <div id="gift-banners"></div>
+    <div class="grid3b">
+      <div class="panel">
+        <h3>Guests still waiting (<span id="g-pending-count">0</span>)</h3>
+        <div class="scroll" id="gift-people"></div>
+        <div class="modal-row">
+          <button class="mbtn primary" id="btn-random-guest" data-action="random-guest">🎲 Random guest</button>
+        </div>
+      </div>
+      <div class="panel gift-big" id="gift-stage"></div>
+      <div class="panel">
+        <h3>Card stock</h3>
+        <div id="gift-stock"></div>
+        <h3 style="margin-top:16px;">Assigned (<span id="g-assigned-count">0</span>)</h3>
+        <div class="scroll" id="gift-assigned" style="max-height:30vh;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SUMMARY ============ -->
+  <section class="phase" id="phase-summary">
+    <div class="grid2">
+      <div class="panel sum-sec">
+        <h3>Prize winners</h3>
+        <div id="sum-prizes"></div>
+        <h3 style="margin-top:18px;">Items left undrawn</h3>
+        <div id="sum-undrawn"></div>
+      </div>
+      <div class="panel sum-sec">
+        <h3>Gift cards given</h3>
+        <div id="sum-gifts"></div>
+        <h3 style="margin-top:18px;">Guests without a card</h3>
+        <div id="sum-nocard"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="fbtn" id="btn-undo" data-action="undo">↩ Undo last action</button>
+  <button class="fbtn danger" id="btn-reset" data-action="reset">🗑 Reset all</button>
+  <span class="spacer"></span>
+  <button class="fbtn" id="btn-refresh" data-action="refresh">⟳ Refresh entries</button>
+  <button class="fbtn" id="btn-import" data-action="import">📄 Import JSON</button>
+  <span id="save-indicator"></span>
+</footer>
+
+<!-- ============ IMPORT MODAL ============ -->
+<div class="modal-backdrop" id="import-modal" hidden>
+  <div class="modal" id="import-card">
+    <h2>Import entries (JSON)</h2>
+    <p class="modal-help">
+      Party-night fallback: paste the JSON the backend returns — an array of entries, or
+      <code>{"entries":[ … ]}</code> — each like
+      <code>{"name":"Tony Arend","tickets":{"p01":2,…},"giftcardRanking":["g03",…],"duplicateFlag":""}</code>.
+      Raw sheet rows copied as <code>[timestamp, name, ticketsJSON, rankingJSON, DUP]</code> also work.
+    </p>
+    <textarea id="import-text" rows="9" spellcheck="false" placeholder='{"entries":[{"name":"Tony Arend","tickets":{"p01":2,"p02":0,…},"giftcardRanking":["g03","g01",…],"duplicateFlag":""}]}'></textarea>
+    <div class="modal-row">
+      <input type="file" id="import-file" accept=".json,application/json,text/plain">
+      <span style="font-size:14px;color:var(--muted);">…or choose a .json file (its contents land in the box above).</span>
+    </div>
+    <div class="modal-msg" id="import-msg"></div>
+    <div class="modal-row right">
+      <button class="mbtn" id="btn-import-cancel">Cancel</button>
+      <button class="mbtn primary" id="btn-import-load">Load entries</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM MODAL ============ -->
+<div class="modal-backdrop" id="confirm-modal" hidden>
+  <div class="modal" id="confirm-card" style="max-width:560px;">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p class="modal-help" id="confirm-msg" style="font-size:17px;"></p>
+    <div class="modal-row right">
+      <button class="mbtn" id="btn-confirm-cancel">Cancel</button>
+      <button class="mbtn danger" id="btn-confirm-ok">Yes, continue</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   CONFIG — identical shape & data to the guest form page and backend.gs.
+   Prize/giftcard details live ONLY here. backendUrl + drawKey are filled
+   at deploy time (see RUNBOOK.md). drawKey MUST match backend.gs's
+   CONFIG.drawKey, or "Refresh entries" gets no entries back.
+   ===================================================================== */
+const CONFIG = {
+  backendUrl: "",   // Apps Script /exec URL — filled at deploy time
+  drawKey: "",      // secret query key for doGet — filled at deploy time
+
+  // People (37). g = "employee" | "guest"
+  // v2 (2026-12-15): Colten Dulaney + Ross McCormick removed — not coming.
+  names: [
+    // Employees (22)
+    {n:"Tony Arend", g:"employee"},
+    {n:"John Bowman", g:"employee"},
+    {n:"Matt Burton", g:"employee"},
+    {n:"Madi Cook", g:"employee"},
+    {n:"Karlee Dunaway", g:"employee"},
+    {n:"Rhett Evans", g:"employee"},
+    {n:"Lenny Fuller", g:"employee"},
+    {n:"Ryan Harmon", g:"employee"},
+    {n:"Sue Jones", g:"employee"},
+    {n:"Devonn Kingery", g:"employee"},
+    {n:"Dillon Kirk", g:"employee"},
+    {n:"Jim Lockhart", g:"employee"},
+    {n:"Matt McCarty", g:"employee"},
+    {n:"Byron Mesnard", g:"employee"},
+    {n:"Dalton Overbeck", g:"employee"},
+    {n:"Dylan Overbeck", g:"employee"},
+    {n:"Chad Parish", g:"employee"},
+    {n:"Cole Phillips", g:"employee"},
+    {n:"Eli Riley", g:"employee"},
+    {n:"Ryan Spain", g:"employee"},
+    {n:"Trey Walker", g:"employee"},
+    {n:"Michael Will", g:"employee"},
+    // Spouses & guests (15)
+    {n:"Darla Arend", g:"guest"},
+    {n:"Kristyn Bowman", g:"guest"},
+    {n:"Taylor Evans", g:"guest"},
+    {n:"Shannon Fuller", g:"guest"},
+    {n:"Ashley Harmon", g:"guest"},
+    {n:"Tom Jones", g:"guest"},
+    {n:"Kayla", g:"guest"},            // last name TBC
+    {n:"AnnaMay Markwell", g:"guest"},
+    {n:"Candra Allen", g:"guest"},
+    {n:"Samie Smith", g:"guest"},
+    {n:"Brooke Overbeck", g:"guest"},
+    {n:"Cailin Gilpin", g:"guest"},
+    {n:"Abigail Riley", g:"guest"},
+    {n:"Taylor Walker", g:"guest"},
+    {n:"Bridget Will", g:"guest"}
+  ],
+
+  // Prizes: 24 entries / 26 items. p10 and p24 are drawn twice (qty 2).
+  prizes: [
+    {id:"p01", name:"Ninja Slushie Machine", qty:1},
+    {id:"p02", name:"Dyson Supersonic Nural Hair Dryer — Special Edition, Red Velvet", qty:1},
+    {id:"p03", name:"Amazon Echo Show 21", qty:1},
+    {id:"p04", name:"TOTO Bidet", qty:1},
+    {id:"p05", name:"Massage Chair", qty:1},
+    {id:"p06", name:"32-Gun Safe", qty:1},
+    {id:"p07", name:"Snowblower", qty:1},
+    {id:"p08", name:"Blackstone Grill", qty:1},
+    {id:"p09", name:"Apple Watch", qty:1},
+    {id:"p10", name:"Lenovo IdeaPad Slim 3x Laptop — 15.3\" Touch, Snapdragon, 16GB/256GB", qty:2},
+    {id:"p11", name:"Xbox Series S — All-Digital, 512GB", qty:1},
+    {id:"p12", name:"PlayStation 5 Digital Slim — 825GB", qty:1},
+    {id:"p13", name:"Nintendo Switch 2 + Mario Kart World Bundle", qty:1},
+    {id:"p14", name:"Ninja CREAMi Scoop & Swirl Ice Cream Maker", qty:1},
+    {id:"p15", name:"Michael Kors Designer Bag & Wallet — Nutmeg/Dark Brown", qty:1},
+    {id:"p16", name:"Restaurant Gift Card Package", qty:1},
+    {id:"p17", name:"Charlie Berens Comedy Show — 2 Tickets at EPC", qty:1},
+    {id:"p18", name:"Bambu Lab P1S 3D Printer — AMS 2 Pro Combo", qty:1},
+    {id:"p19", name:"Dyson Airwrap Multistyler & Dryer — Limited Edition", qty:1},
+    {id:"p20", name:"Ray-Ban Meta Wayfarer Smart Glasses (Gen 2) — Transitions Grey, Matte Black", qty:1},
+    {id:"p21", name:"Huggie Earrings", qty:1},
+    {id:"p22", name:"Sapphire Earrings", qty:1},
+    {id:"p23", name:"Bracelet", qty:1},
+    {id:"p24", name:"PACKOUT Tool Box Set — 22\" Rolling + 22\" Large + 22\" Medium", qty:2}
+  ],
+
+  // Gift cards: 7 entries / 14 units. g06 CONFIRMED = 2 bundles (one bundle = all 3 cards).
+  giftcards: [
+    {id:"g01", label:"$400 Accuracy Firearms", qty:1},
+    {id:"g02", label:"$300 Nuxoll's", qty:2},
+    {id:"g03", label:"$300 McMahon Meats", qty:2},
+    {id:"g04", label:"$300 Spa", qty:1},
+    {id:"g05", label:"$200 Trampoline Park", qty:1},
+    {id:"g06", label:"$250 Bundle — $50 7 BREW + $100 Upper Deck + $100 Gabby (3 cards)", qty:2},  // CONFIRMED: 2 bundles, each = all three cards
+    {id:"g07", label:"$250 Visa Gift Card", qty:5}
+  ]
+};
+
+/* ============================== Constants ============================== */
+const TICKETS_TOTAL = 10;
+const MAX_PER_PRIZE = 3;
+const LS_KEY = ['cp', 'draw', 'state', 'v1'].join('.');
+const HIST_CAP = 25;           // undo snapshots kept (persisted too)
+const ROLL_MS = 1300;          // reveal animation: roll phase (<3s total)
+const REVEAL_MS = 650;         // reveal phase
+
+const prizeById = {}, giftcardById = {};
+CONFIG.prizes.forEach(p => { prizeById[p.id] = p; });
+CONFIG.giftcards.forEach(g => { giftcardById[g.id] = g; });
+const TOTAL_ITEMS = CONFIG.prizes.reduce((s,p) => s + p.qty, 0);      // 26
+const TOTAL_CARDS = CONFIG.giftcards.reduce((s,g) => s + g.qty, 0);   // 14
+
+/* ================================ State ================================ */
+function freshState() {
+  return {
+    v: 1,
+    phase: 'lobby',          // lobby | prizes | gifts | summary
+    entries: [],             // normalized entries (may include excluded ones)
+    drawOrder: null,         // frozen queue: [{prizeId, slot, total, sup}]
+    orderFrozen: false,      // true if entries changed after drawing began
+    draws: [],               // [{prizeId, slot, winner, norm, tickets, ts} | {prizeId, slot, skipped:true, ts}]
+    gifts: [],               // [{name, norm, cardId, rankChosen, walkNote, ts}]
+    loadedFrom: '',
+    loadInfo: null           // {raw, dups:[], excluded:[], sumIssues:[], warnEntries:[]}
+  };
+}
+let S = freshState();
+let H = [];                  // undo history: JSON snapshots of S
+let animating = false;
+let lastSavedTs = 0;
+
+/* ============================== Utilities ============================== */
+const $ = s => document.querySelector(s);
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+}
+function normName(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function ordinal(n) { return n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : n + 'th'; }
+function prizeLabel(pid, slot) {
+  const p = prizeById[pid];
+  if (!p) return pid;
+  return p.qty > 1 ? p.name + ' (draw ' + slot + ' of ' + p.qty + ')' : p.name;
+}
+function cardLabel(gid) { return giftcardById[gid] ? giftcardById[gid].label : gid; }
+
+let toastTimer = null;
+function toast(msg, isErr) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = isErr ? 'show err' : 'show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 3200);
+}
+
+/* ============================= Persistence ============================= */
+function cfgFingerprint() {
+  return JSON.stringify({
+    p: CONFIG.prizes.map(p => [p.id, p.qty]),
+    g: CONFIG.giftcards.map(g => [g.id, g.qty]),
+    n: CONFIG.names.length
+  });
+}
+function save() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, fp: cfgFingerprint(), S: S, H: H, ts: Date.now() }));
+    lastSavedTs = Date.now();
+  } catch (e) { /* storage unavailable — drawing still works in-memory */ }
+  renderSaveIndicator();
+}
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || data.fp !== cfgFingerprint() || !data.S || !Array.isArray(data.S.entries)) return null;
+    // shape sanity
+    if (!Array.isArray(data.S.draws) || !Array.isArray(data.S.gifts)) return null;
+    return data;
+  } catch (e) { return null; }
+}
+function clearSaved() {
+  try { localStorage.removeItem(LS_KEY); } catch (e) {}
+}
+function renderSaveIndicator() {
+  const el = $('#save-indicator');
+  if (!el) return;
+  el.textContent = lastSavedTs
+    ? '💾 progress saved ' + new Date(lastSavedTs).toLocaleTimeString()
+    : 'nothing saved yet';
+}
+
+/* ========================= Entry normalization ========================= */
+/* Accepts (leniently):
+   - backend entry objects: {timestamp, name, tickets, giftcardRanking, duplicateFlag}
+   - form payload objects:  {name, nameCustom, tickets, giftcardRanking}
+   - raw sheet rows:        [timestamp, name, ticketsJSON, rankingJSON, dupFlag]
+*/
+function normalizeEntry(raw) {
+  let name = '', ticketsRaw = null, rankRaw = null, dupFlag = '';
+  if (Array.isArray(raw)) {
+    name = String(raw[1] == null ? '' : raw[1]).trim();
+    try { ticketsRaw = JSON.parse(raw[2]); } catch (e) { ticketsRaw = null; }
+    try { rankRaw = JSON.parse(raw[3]); } catch (e) { rankRaw = null; }
+    dupFlag = String(raw[4] == null ? '' : raw[4]);
+  } else if (raw && typeof raw === 'object') {
+    name = String(raw.name == null ? '' : raw.name).trim() || String(raw.nameCustom == null ? '' : raw.nameCustom).trim();
+    ticketsRaw = raw.tickets;
+    rankRaw = raw.giftcardRanking || raw.ranking;
+    dupFlag = String(raw.duplicateFlag == null ? (raw.duplicate === true ? 'DUP' : '') : raw.duplicate);
+  }
+  const structural = [];   // problems that bar this entry from prize drawing
+  const warnings = [];     // things worth showing but not blocking
+  const tickets = {};
+  let sum = 0;
+
+  if (!ticketsRaw || typeof ticketsRaw !== 'object' || Array.isArray(ticketsRaw)) {
+    structural.push('missing/invalid tickets');
+    CONFIG.prizes.forEach(p => { tickets[p.id] = 0; });
+  } else {
+    CONFIG.prizes.forEach(p => {
+      const v = ticketsRaw[p.id];
+      if (v === undefined || v === null || v === '') {
+        structural.push('no ticket count for ' + p.id);
+        tickets[p.id] = 0;
+        return;
+      }
+      const n = Number(v);
+      if (!Number.isInteger(n) || n < 0 || n > MAX_PER_PRIZE) {
+        structural.push('bad ticket count for ' + p.id + ' (' + v + ')');
+        tickets[p.id] = 0;
+      } else {
+        tickets[p.id] = n;
+        sum += n;
+      }
+    });
+    for (const k in ticketsRaw) {
+      if (!prizeById[k]) warnings.push('unknown ticket key ignored: ' + k);
+    }
+    if (!structural.length && sum !== TICKETS_TOTAL) {
+      warnings.push('tickets sum to ' + sum + ', not ' + TICKETS_TOTAL);
+    }
+  }
+
+  const ranking = [];
+  if (Array.isArray(rankRaw)) {
+    const seenG = {};
+    rankRaw.forEach(g => {
+      const gid = String(g == null ? '' : g).trim();
+      if (!giftcardById[gid]) { warnings.push('unknown gift card ignored: ' + gid); return; }
+      if (seenG[gid]) { warnings.push('duplicate gift card ignored: ' + gid); return; }
+      seenG[gid] = true;
+      ranking.push(gid);
+    });
+    const missing = CONFIG.giftcards.filter(c => !seenG[c.id]).map(c => c.id);
+    if (missing.length) warnings.push('ranking missing: ' + missing.join(', '));
+  } else {
+    warnings.push('missing gift card ranking');
+  }
+
+  return {
+    name: name,
+    norm: normName(name),
+    tickets: tickets,
+    sum: sum,
+    ranking: ranking,
+    structural: structural,
+    warnings: warnings,
+    dupFlag: dupFlag.toUpperCase() === 'DUP'
+  };
+}
+
+/* Normalize a whole list; dedupe by name (first valid submission claims the
+   name; later ones are flagged duplicates — one human, one ticket pool). */
+function normalizeList(rawList) {
+  const entries = [];
+  const claimed = {};   // norm -> true (claimed by an INCLUDED entry)
+  const info = { raw: rawList.length, dups: [], excluded: [], sumIssues: [], warnEntries: [] };
+
+  rawList.forEach(raw => {
+    const e = normalizeEntry(raw);
+    if (!e.name) {
+      info.excluded.push({ name: '(blank name)', reason: 'no name given' });
+      return;
+    }
+    if (claimed[e.norm]) {
+      info.dups.push(e.name);
+      entries.push(Object.assign({}, e, { excluded: true, exclReason: 'duplicate of an earlier entry — same person?' }));
+      return;
+    }
+    if (e.structural.length) {
+      info.excluded.push({ name: e.name, reason: e.structural.join('; ') });
+      entries.push(Object.assign({}, e, { excluded: true, exclReason: e.structural.join('; ') }));
+      return;   // does NOT claim the name — a later valid submission still counts
+    }
+    claimed[e.norm] = true;
+    if (e.sum !== TICKETS_TOTAL) info.sumIssues.push({ name: e.name, sum: e.sum });
+    if (e.warnings.length) info.warnEntries.push({ name: e.name, warnings: e.warnings });
+    entries.push(Object.assign({}, e, { excluded: false, exclReason: null }));
+  });
+
+  return { entries: entries, info: info };
+}
+
+/* ========================== Draw order & pools ========================== */
+function activeEntries() { return S.entries.filter(e => !e.excluded); }
+
+function computeDrawOrder() {
+  // stats per prize over included entries
+  const stats = {};
+  CONFIG.prizes.forEach(p => { stats[p.id] = { total: 0, sup: 0 }; });
+  activeEntries().forEach(e => {
+    CONFIG.prizes.forEach(p => {
+      const t = e.tickets[p.id] || 0;
+      if (t > 0) { stats[p.id].total += t; stats[p.id].sup += 1; }
+    });
+  });
+  // sort: total desc, supporters desc, then coin flip (pre-shuffle = random ties)
+  const ids = CONFIG.prizes.map(p => p.id);
+  for (let i = ids.length - 1; i > 0; i--) {           // Fisher–Yates
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+  }
+  ids.sort((a, b) => (stats[b].total - stats[a].total) || (stats[b].sup - stats[a].sup));
+  const order = [];
+  ids.forEach(id => {
+    const qty = prizeById[id].qty;
+    for (let s = 1; s <= qty; s++) {
+      order.push({ prizeId: id, slot: s, total: stats[id].total, sup: stats[id].sup });
+    }
+  });
+  return order;
+}
+
+function winnerNorms() {
+  const set = {};
+  S.draws.forEach(d => { if (d.winner) set[d.norm] = true; });
+  return set;
+}
+function resolvedSlotKeys() {
+  const set = {};
+  S.draws.forEach(d => { set[d.prizeId + '#' + d.slot] = d; });
+  return set;
+}
+function currentSlot() {
+  if (!S.drawOrder) return null;
+  const done = resolvedSlotKeys();
+  for (let i = 0; i < S.drawOrder.length; i++) {
+    const s = S.drawOrder[i];
+    if (!done[s.prizeId + '#' + s.slot]) return s;
+  }
+  return null;   // queue exhausted (all drawn or skipped)
+}
+function eligiblePool(prizeId) {
+  const won = winnerNorms();
+  const pool = [];
+  activeEntries().forEach(e => {
+    if (won[e.norm]) return;                       // winners sit out ALL later draws
+    const w = e.tickets[prizeId] || 0;
+    if (w > 0) pool.push({ name: e.name, norm: e.norm, w: w });
+  });
+  return pool;
+}
+function weightedPick(pool) {
+  // weight = ticket count on this prize (3 tickets => 3x as likely as 1)
+  let total = 0;
+  pool.forEach(c => { total += c.w; });
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) {
+    r -= pool[i].w;
+    if (r < 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+
+/* ============================ Gift helpers ============================ */
+function firstEntryByNorm(norm) {
+  for (let i = 0; i < S.entries.length; i++) {
+    if (S.entries[i].norm === norm && !S.entries[i].excluded) return S.entries[i];
+  }
+  return null;
+}
+function nonWinners() {
+  // unique adults (by name) who did not win a prize item; nameless excluded
+  const won = winnerNorms();
+  const seen = {};
+  const out = [];
+  S.entries.forEach(e => {
+    if (e.excluded || !e.name) return;
+    if (seen[e.norm]) return;
+    seen[e.norm] = true;
+    if (won[e.norm]) return;
+    out.push(e);
+  });
+  return out;
+}
+function assignedNorms() {
+  const set = {};
+  S.gifts.forEach(g => { set[g.norm] = true; });
+  return set;
+}
+function stock(gid) {
+  const g = giftcardById[gid];
+  if (!g) return 0;
+  const used = S.gifts.filter(x => x.cardId === gid).length;
+  return Math.max(0, g.qty - used);
+}
+function stockLeft() { return TOTAL_CARDS - S.gifts.length; }
+function queueExhausted() { return S.drawOrder && currentSlot() === null; }
+
+/* ============================ Undo history ============================ */
+function pushHistory() {
+  H.push(JSON.stringify(S));
+  if (H.length > HIST_CAP) H.shift();
+}
+function undo() {
+  if (animating) return;
+  if (!H.length) { toast('Nothing to undo', true); return; }
+  S = JSON.parse(H.pop());
+  save();
+  renderAll();
+  toast('Undid last action');
+}
+
+/* =============================== Actions =============================== */
+function goPhase(p) {
+  S.phase = p;
+  save();
+  renderAll();
+}
+
+function doDraw() {
+  if (animating) return;
+  const slot = currentSlot();
+  if (!slot) return;
+  const pool = eligiblePool(slot.prizeId);
+  if (!pool.length) return;   // UI offers skip instead
+  const winner = weightedPick(pool);
+  pushHistory();
+  runReveal(slot, pool, winner, () => {
+    S.draws.push({
+      prizeId: slot.prizeId, slot: slot.slot,
+      winner: winner.name, norm: winner.norm, tickets: winner.w,
+      ts: new Date().toISOString()
+    });
+    animating = false;
+    save();
+    renderAll();
+    toast('🎉 ' + winner.name + ' wins ' + prizeLabel(slot.prizeId, slot.slot) + '!');
+  });
+}
+
+function skipSlot() {
+  if (animating) return;
+  const slot = currentSlot();
+  if (!slot) return;
+  if (eligiblePool(slot.prizeId).length) return;   // only when genuinely empty
+  pushHistory();
+  S.draws.push({ prizeId: slot.prizeId, slot: slot.slot, skipped: true, ts: new Date().toISOString() });
+  save();
+  renderAll();
+  toast(prizeLabel(slot.prizeId, slot.slot) + ' left undrawn — no eligible supporters left');
+}
+
+function assignTo(norm) {
+  if (animating) return;
+  if (!queueExhausted()) { toast('Finish the prize drawing first', true); return; }
+  const person = firstEntryByNorm(norm);
+  if (!person) { toast('That guest is not in the list', true); return; }
+  if (assignedNorms()[norm]) { toast(person.name + ' already has a card', true); return; }
+  if (stockLeft() <= 0) { toast('No gift cards left to give', true); return; }
+
+  // walk their ranking: highest-ranked still-in-stock card
+  let chosen = null, rankChosen = 0, walkNote = null;
+  for (let i = 0; i < person.ranking.length; i++) {
+    if (stock(person.ranking[i]) > 0) {
+      chosen = person.ranking[i];
+      rankChosen = i + 1;
+      if (i > 0) walkNote = ordinal(i + 1) + ' choice — ' + ordinal(1) + ' choice (' + cardLabel(person.ranking[0]) + ') was out of stock';
+      break;
+    }
+  }
+  if (!chosen) {
+    // no usable ranked card in stock (bad ranking or everything they ranked is gone)
+    for (let i = 0; i < CONFIG.giftcards.length; i++) {
+      if (stock(CONFIG.giftcards[i].id) > 0) {
+        chosen = CONFIG.giftcards[i].id;
+        rankChosen = 0;
+        walkNote = 'no matching card in stock — first available card given';
+        break;
+      }
+    }
+  }
+  if (!chosen) { toast('No gift cards left to give', true); return; }
+
+  pushHistory();
+  S.gifts.push({
+    name: person.name, norm: norm, cardId: chosen,
+    rankChosen: rankChosen, walkNote: walkNote,
+    ts: new Date().toISOString()
+  });
+  save();
+  renderAll();
+  toast(person.name + ' gets ' + cardLabel(chosen));
+}
+
+function randomGuest() {
+  if (animating) return;
+  if (!queueExhausted()) { toast('Finish the prize drawing first', true); return; }
+  const assigned = assignedNorms();
+  const pending = nonWinners().filter(e => !assigned[e.norm]);
+  if (!pending.length) { toast('Nobody is waiting for a card', true); return; }
+  if (stockLeft() <= 0) { toast('No gift cards left to give', true); return; }
+  const pick = pending[Math.floor(Math.random() * pending.length)];
+  assignTo(pick.norm);
+}
+
+function resetAll() {
+  if (animating) return;
+  askConfirm(
+    'Reset everything?',
+    'This clears all loaded entries, draws and gift-card assignments on this screen. It cannot be undone. (The entries in the Google Sheet are NOT touched.)',
+    () => {
+      S = freshState();
+      H = [];
+      clearSaved();
+      renderAll();
+      toast('Reset — load entries again to start a fresh drawing');
+    }
+  );
+}
+
+/* ========================== Reveal animation ========================== */
+function runReveal(slot, pool, winner, onDone) {
+  animating = true;
+  const area = $('#anim-name');
+  const sub = $('#anim-sub');
+  const btn = $('#btn-draw');
+  if (btn) btn.disabled = true;
+  const names = pool.map(c => c.name);
+  const t0 = Date.now();
+
+  function frame() {
+    const elapsed = Date.now() - t0;
+    if (elapsed < ROLL_MS) {
+      // decelerating roll through candidate names
+      const t = elapsed / ROLL_MS;
+      const interval = 45 + 300 * t * t;
+      area.textContent = names[Math.floor(Math.random() * names.length)];
+      area.className = 'anim-name rolling';
+      if (sub) sub.textContent = 'drawing…';
+      setTimeout(frame, interval);
+    } else {
+      area.textContent = winner.name;
+      area.className = 'anim-name revealed';
+      if (sub) sub.textContent = 'wins ' + prizeLabel(slot.prizeId, slot.slot) + ' · ' + winner.w + (winner.w === 1 ? ' ticket' : ' tickets');
+      setTimeout(() => {
+        area.className = 'anim-name';
+        if (sub) sub.textContent = '';
+        onDone();
+      }, REVEAL_MS);
+    }
+  }
+  frame();
+}
+
+/* ============================ Data loading ============================ */
+function applyLoadedEntries(res, sourceLabel) {
+  const hadProgress = S.draws.length > 0 || S.gifts.length > 0;
+  const apply = () => {
+    S.entries = res.entries;
+    S.loadedFrom = sourceLabel + ' · ' + new Date().toLocaleTimeString();
+    S.loadInfo = res.info;
+    if (!hadProgress || !S.drawOrder) {
+      S.drawOrder = computeDrawOrder();
+      S.orderFrozen = false;
+    } else {
+      S.orderFrozen = true;   // keep the announced order; new entrants join later draws
+    }
+    if (!hadProgress) S.phase = 'lobby';
+    save();
+    renderAll();
+    toast('Loaded ' + res.entries.filter(e => !e.excluded).length + ' entries (' + sourceLabel + ')');
+  };
+  if (hadProgress) {
+    askConfirm(
+      'Replace the entry pool?',
+      'You already have drawing progress (' + S.draws.filter(d => d.winner).length + ' winners, ' + S.gifts.length + ' cards given). ' +
+      'Loading new entries replaces the pool; recorded winners stay excluded by name, and the announced prize order stays frozen. Continue?',
+      apply
+    );
+  } else {
+    apply();
+  }
+}
+
+function refreshFromBackend() {
+  if (animating) return;
+  const url = String(CONFIG.backendUrl || '').trim();
+  if (!url) {
+    toast('Backend URL is not set in this file yet — use Import JSON until Hermes fills it in', true);
+    return;
+  }
+  if (typeof fetch !== 'function') {
+    toast('This browser cannot fetch — use Import JSON instead', true);
+    return;
+  }
+  const btn = $('#btn-refresh');
+  btn.disabled = true;
+  btn.textContent = '⟳ Fetching…';
+  const qs = encodeURIComponent(String(CONFIG.drawKey || ''));
+  const full = url + (url.indexOf('?') >= 0 ? '&' : '?') + ['key', qs].join('=');
+  fetch(full)
+    .then(res => {
+      if (!res.ok) throw new Error('backend responded HTTP ' + res.status);
+      return res.json();
+    })
+    .then(data => {
+      if (!data || !Array.isArray(data.entries)) {
+        throw new Error('backend returned no entries — wrong draw key, or the sheet is empty?');
+      }
+      // config consistency check (page CONFIG vs backend CONFIG)
+      let mismatch = '';
+      if (data.config && Array.isArray(data.config.prizes)) {
+        const a = data.config.prizes.map(p => p.id).join(',');
+        const b = CONFIG.prizes.map(p => p.id).join(',');
+        if (a !== b) mismatch = ' — WARNING: backend prize list differs from this page; check CONFIG versions';
+      }
+      if (!data.entries.length && !mismatch) {
+        throw new Error('backend connected, but the Entries sheet has no rows yet');
+      }
+      applyLoadedEntries(normalizeList(data.entries), 'backend refresh');
+      if (mismatch) toast(mismatch.replace(' — ', ''), true);
+    })
+    .catch(err => {
+      toast('Refresh failed: ' + (err && err.message ? err.message : err), true);
+    })
+    .then(() => {
+      btn.disabled = false;
+      btn.textContent = '⟳ Refresh entries';
+    });
+}
+
+/* ============================== Import UI ============================== */
+function openImport() {
+  if (animating) return;
+  $('#import-text').value = '';
+  $('#import-msg').textContent = '';
+  $('#import-msg').className = 'modal-msg';
+  $('#import-modal').hidden = false;
+  $('#import-text').focus();
+}
+function closeImport() { $('#import-modal').hidden = true; }
+
+function parseImportText(text) {
+  text = String(text || '').trim();
+  if (!text) throw new Error('Nothing to import — paste JSON or choose a .json file.');
+  let data;
+  try { data = JSON.parse(text); }
+  catch (e) { throw new Error('That is not valid JSON (' + e.message + ').'); }
+  let list;
+  if (Array.isArray(data)) list = data;
+  else if (data && Array.isArray(data.entries)) list = data.entries;
+  else if (data && Array.isArray(data.rows)) list = data.rows;
+  else if (data && typeof data === 'object' && (data.name || data.nameCustom || data.tickets)) list = [data];
+  else throw new Error('Unrecognized JSON shape — expected an array of entries or {"entries":[…]}.');
+  if (!list.length) throw new Error('No entries found in that JSON.');
+  return list;
+}
+
+function doImportLoad() {
+  const msg = $('#import-msg');
+  try {
+    let text = $('#import-text').value;
+    const fileInput = $('#import-file');
+    if (!String(text).trim() && fileInput.files && fileInput.files[0]) {
+      // read the chosen file directly
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const list = parseImportText(String(reader.result));
+          closeImport();
+          applyLoadedEntries(normalizeList(list), 'import: ' + fileInput.files[0].name);
+        } catch (e2) { showImportMsg(e2.message, true); }
+      };
+      reader.onerror = () => showImportMsg('Could not read that file.', true);
+      reader.readAsText(fileInput.files[0]);
+      return;
+    }
+    const list = parseImportText(text);
+    closeImport();
+    applyLoadedEntries(normalizeList(list), 'import: pasted JSON');
+  } catch (e) {
+    showImportMsg(e.message, true);
+  }
+}
+function showImportMsg(text, isErr) {
+  const msg = $('#import-msg');
+  msg.textContent = text;
+  msg.className = 'modal-msg ' + (isErr ? 'err' : 'ok');
+}
+
+/* ============================ Confirm modal ============================ */
+let confirmCb = null;
+function askConfirm(title, msg, cb) {
+  $('#confirm-title').textContent = title;
+  $('#confirm-msg').textContent = msg;
+  confirmCb = cb;
+  $('#confirm-modal').hidden = false;
+}
+function closeConfirm(run) {
+  $('#confirm-modal').hidden = true;
+  const cb = confirmCb;
+  confirmCb = null;
+  if (run && cb) cb();
+}
+
+/* =============================== Rendering =============================== */
+function renderAll() {
+  if (!S.drawOrder && S.entries.length) S.drawOrder = computeDrawOrder();
+  renderHeaderStats();
+  renderTabs();
+  renderPhase();
+  renderFooter();
+  renderSaveIndicator();
+}
+
+function renderTabs() {
+  document.querySelectorAll('#tabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.phase === S.phase);
+  });
+  document.querySelectorAll('section.phase').forEach(sec => {
+    sec.classList.toggle('active', sec.id === 'phase-' + S.phase);
+  });
+}
+
+function renderHeaderStats() {
+  const adults = activeEntries().filter(e => e.name).length;
+  const drawn = S.draws.filter(d => d.winner).length;
+  $('#hs-entries').textContent = S.entries.length;
+  $('#hs-adults').textContent = adults;
+  $('#hs-drawn').textContent = drawn + '/' + TOTAL_ITEMS;
+  $('#hs-cards').textContent = S.gifts.length + '/' + TOTAL_CARDS;
+}
+
+function renderFooter() {
+  $('#btn-undo').disabled = animating || H.length === 0;
+  $('#btn-undo').title = H.length ? 'Undo last draw/assignment (' + H.length + ' in history)' : 'Nothing to undo';
+  $('#btn-reset').disabled = animating;
+  $('#btn-refresh').disabled = animating;
+  $('#btn-import').disabled = animating;
+}
+
+function renderPhase() {
+  if (S.phase === 'lobby') renderLobby();
+  else if (S.phase === 'prizes') renderPrizes();
+  else if (S.phase === 'gifts') renderGifts();
+  else renderSummary();
+}
+
+/* ------------------------------- Lobby ------------------------------- */
+function renderLobby() {
+  const adults = activeEntries().filter(e => e.name);
+  const nAdults = adults.length;
+  const totalTickets = adults.reduce((s, e) => s + CONFIG.prizes.reduce((a, p) => a + (e.tickets[p.id] || 0), 0), 0);
+  const info = S.loadInfo || { raw: 0, dups: [], excluded: [], sumIssues: [], warnEntries: [] };
+
+  $('#lobby-cards').innerHTML =
+    statCard(info.raw || S.entries.length, 'entries loaded') +
+    statCard(nAdults, 'unique adults') +
+    statCard(info.dups.length, 'duplicates') +
+    statCard(totalTickets, 'tickets placed') +
+    statCard(TOTAL_ITEMS, 'prize items') +
+    statCard(TOTAL_CARDS, 'gift cards');
+  $('#btn-start').disabled = nAdults === 0;
+
+  const notes = [];
+  if (!S.entries.length) {
+    notes.push(['', 'No entries loaded yet. Use <b>Refresh entries</b> (backend) or <b>Import JSON</b> (party-night fallback).']);
+    if (!String(CONFIG.backendUrl || '').trim()) {
+      notes.push(['warn', 'Backend URL is not set in this file yet — until Hermes fills it in, load entries with <b>Import JSON</b>.']);
+    }
+  } else {
+    notes.push(['ok', '<b>' + S.loadedFrom + '</b> — ' + info.raw + ' raw entries → <b>' + nAdults + '</b> unique adults, ' + info.dups.length + ' duplicate(s), ' + info.excluded.length + ' excluded.']);
+    if (nAdults < TOTAL_ITEMS) {
+      notes.push(['warn', 'Only <b>' + nAdults + '</b> adults for <b>' + TOTAL_ITEMS + '</b> prize items — up to ' + (TOTAL_ITEMS - nAdults) + ' item(s) will be left undrawn (the screen handles this).']);
+    }
+    const expectedLeft = Math.max(0, nAdults - TOTAL_ITEMS);
+    if (nAdults > TOTAL_ITEMS && expectedLeft > TOTAL_CARDS) {
+      notes.push(['warn', 'Expected <b>' + expectedLeft + '</b> guests without a prize, but only <b>' + TOTAL_CARDS + '</b> gift cards exist — ' + (expectedLeft - TOTAL_CARDS) + ' guest(s) will not get a card (flagged during the gift-card phase).']);
+    }
+    info.dups.forEach(n => notes.push(['warn', 'Duplicate entry ignored for drawing: <b>' + esc(n) + '</b> (same name submitted more than once).']));
+    info.excluded.forEach(x => notes.push(['warn', 'Excluded from drawing: <b>' + esc(x.name) + '</b> — ' + esc(x.reason) + '.']));
+    info.sumIssues.forEach(x => notes.push(['warn', '<b>' + esc(x.name) + '</b>: tickets sum to ' + x.sum + ', not ' + TICKETS_TOTAL + ' — included, but double-check.']));
+    info.warnEntries.forEach(x => notes.push(['warn', '<b>' + esc(x.name) + '</b>: ' + x.warnings.map(esc).join('; ') + '.']));
+  }
+  $('#lobby-notes').innerHTML = notes.map(n => '<li class="' + n[0] + '">' + n[1] + '</li>').join('');
+}
+function statCard(num, lbl) {
+  return '<div class="stat-card"><div class="num">' + num + '</div><div class="lbl">' + lbl + '</div></div>';
+}
+
+/* ------------------------------- Prizes ------------------------------- */
+function renderPrizes() {
+  if (!S.entries.length) {
+    $('#queue-list').innerHTML = '<div class="empty-note">No entries loaded — go to the Lobby and use Refresh or Import.</div>';
+    $('#stage').innerHTML = '<div class="empty-note">Load entries first.</div>';
+    $('#winners-list').innerHTML = '';
+    $('#w-count').textContent = '0';
+    return;
+  }
+  if (!S.drawOrder) S.drawOrder = computeDrawOrder();
+
+  const done = resolvedSlotKeys();
+  const cur = currentSlot();
+  const curKey = cur ? cur.prizeId + '#' + cur.slot : null;
+
+  // queue
+  $('#queue-list').innerHTML = S.drawOrder.map((s, i) => {
+    const key = s.prizeId + '#' + s.slot;
+    const rec = done[key];
+    const p = prizeById[s.prizeId];
+    const isCur = key === curKey;
+    let status = 'upcoming', statusHtml = '<span class="q-meta">' + s.total + ' tickets · ' + s.sup + ' supporter' + (s.sup === 1 ? '' : 's') + '</span>';
+    if (rec && rec.winner) { status = 'done'; statusHtml = '<span class="q-win">✓ ' + esc(rec.winner) + '</span>'; }
+    else if (rec && rec.skipped) { status = 'skipped'; statusHtml = '<span class="q-tag" style="color:var(--red);">undrawn</span>'; }
+    const tag = p.qty > 1 ? '<span class="q-tag">draw ' + s.slot + ' of ' + p.qty + '</span>' : '';
+    return '<div class="q-row ' + status + (isCur ? ' current' : '') + '" data-prize="' + s.prizeId + '" data-slot="' + s.slot + '" data-total="' + s.total + '" data-sup="' + s.sup + '" data-status="' + status + '">' +
+      '<span class="q-no">' + (i + 1) + '.</span>' +
+      '<span class="q-name" title="' + esc(p.name) + '">' + esc(p.name) + '</span>' + tag + statusHtml +
+      '</div>';
+  }).join('');
+  const curEl = document.querySelector('.q-row.current');
+  if (curEl && curEl.scrollIntoView) curEl.scrollIntoView({ block: 'nearest' });
+
+  // stage
+  const stage = $('#stage');
+  if (!cur) {
+    const drawn = S.draws.filter(d => d.winner).length;
+    stage.innerHTML =
+      '<div class="stage-kicker">Prize drawing complete</div>' +
+      '<div class="stage-prize">All ' + TOTAL_ITEMS + ' items resolved 🎉</div>' +
+      '<div class="stage-stats"><b>' + drawn + '</b> drawn · <b>' + (TOTAL_ITEMS - drawn) + '</b> left undrawn</div>' +
+      '<div id="anim-area"></div>' +
+      '<button class="btn-draw" data-action="phase" data-phase="gifts">🎁 Continue to gift cards</button>' +
+      '<div id="stage-note">' + (S.orderFrozen ? 'Note: entries were reloaded mid-drawing; the announced order stayed frozen.' : '') + '</div>';
+    return;
+  }
+  const p = prizeById[cur.prizeId];
+  const pool = eligiblePool(cur.prizeId);
+  const labelHtml = p.qty > 1 ? ' <span class="slot-label">draw ' + cur.slot + ' of ' + p.qty + '</span>' : '';
+  let btnHtml, noteHtml = '', noteCls = '';
+  if (pool.length) {
+    btnHtml = '<button class="btn-draw" id="btn-draw" data-action="draw">🎲 Draw winner<span class="key-hint">(space)</span></button>';
+    noteHtml = pool.length + ' eligible supporter' + (pool.length === 1 ? '' : 's') + ' in the pool right now (winners sit out).';
+  } else {
+    btnHtml = '<button class="btn-draw secondary" id="btn-draw" data-action="skip">Skip this item — nobody eligible left<span class="key-hint">(space)</span></button>';
+    noteHtml = 'Everyone who voted for this prize has already won an item. The item stays undrawn.';
+    noteCls = ' warn';
+  }
+  stage.innerHTML =
+    '<div class="stage-kicker">Now drawing · item ' + (Object.keys(done).length + 1) + ' of ' + TOTAL_ITEMS + labelHtml + '</div>' +
+    '<div class="stage-prize">' + esc(p.name) + '</div>' +
+    '<div class="stage-stats"><b>' + cur.total + '</b> tickets received · <b>' + cur.sup + '</b> supporter' + (cur.sup === 1 ? '' : 's') + '</div>' +
+    '<div id="anim-area"><div class="anim-name" id="anim-name"></div><div class="anim-sub" id="anim-sub"></div></div>' +
+    btnHtml +
+    '<div id="stage-note" class="' + noteCls.trim() + '">' + noteHtml + '</div>';
+
+  // winners list
+  const drawnList = S.draws.filter(d => d.winner);
+  $('#w-count').textContent = drawnList.length;
+  $('#winners-list').innerHTML = drawnList.length
+    ? drawnList.map((d, i) => {
+        const p2 = prizeById[d.prizeId];
+        const tag = p2.qty > 1 ? ' <span class="w-tag">draw ' + d.slot + ' of ' + p2.qty + '</span>' : '';
+        return '<div class="w-row" data-winner-name="' + esc(d.norm) + '" data-prize="' + d.prizeId + '" data-slot="' + d.slot + '">' +
+          '<span class="w-no">' + (i + 1) + '.</span>' +
+          '<span class="w-body"><span class="w-prize">' + esc(p2.name) + tag + '</span><br><span class="w-name">' + esc(d.winner) + '</span></span>' +
+          '</div>';
+      }).join('')
+    : '<div class="empty-note">No winners yet.</div>';
+}
+
+/* ----------------------------- Gift cards ----------------------------- */
+function renderGifts() {
+  const banners = [];
+  const pendingAll = nonWinners();
+  const assigned = assignedNorms();
+  const pending = pendingAll.filter(e => !assigned[e.norm]);
+
+  if (!S.entries.length) {
+    $('#gift-banners').innerHTML = '';
+    $('#gift-people').innerHTML = '<div class="empty-note">No entries loaded.</div>';
+    $('#gift-stage').innerHTML = '<div class="empty-note">Load entries first.</div>';
+    $('#gift-stock').innerHTML = '';
+    $('#gift-assigned').innerHTML = '';
+    $('#g-pending-count').textContent = '0';
+    $('#g-assigned-count').textContent = '0';
+    $('#btn-random-guest').disabled = true;
+    return;
+  }
+
+  if (!queueExhausted()) {
+    const drawn = S.draws.filter(d => d.winner).length;
+    banners.push('<div class="banner gold">Prize drawing is not finished yet (' + drawn + '/' + TOTAL_ITEMS + ' items). Gift cards are handed out after all prizes are drawn — finish the <b>Prizes</b> tab first.</div>');
+  }
+  if (pendingAll.length > TOTAL_CARDS) {
+    banners.push('<div class="banner red">⚠ <b>' + pendingAll.length + '</b> guests did not win a prize, but there are only <b>' + TOTAL_CARDS + '</b> gift cards — <b>' + (pendingAll.length - TOTAL_CARDS) + '</b> guest(s) will not receive a card.</div>');
+  }
+  if (pendingAll.length && pending.length && stockLeft() <= 0) {
+    banners.push('<div class="banner red">All ' + TOTAL_CARDS + ' gift cards are assigned — nobody else can receive one.</div>');
+  }
+  if (pendingAll.length && !pending.length) {
+    banners.push('<div class="banner green">Every non-winner has been given a card. 🎁</div>');
+  }
+  if (!pendingAll.length && S.draws.some(d => d.winner)) {
+    banners.push('<div class="banner green">Every submitting adult won a prize item — no gift cards to give.</div>');
+  }
+  $('#gift-banners').innerHTML = banners.join('');
+
+  // people list
+  $('#g-pending-count').textContent = pending.length;
+  $('#gift-people').innerHTML = pending.length
+    ? pending.map(e => {
+        const first = e.ranking.length ? cardLabel(e.ranking[0]) : '—';
+        return '<button class="person-btn" data-action="assign" data-norm="' + esc(e.norm) + '"' + (queueExhausted() && stockLeft() > 0 ? '' : ' disabled') + '>' +
+          '<span>' + esc(e.name) + '</span><span class="p-sub">1st choice: ' + esc(first) + '</span></button>';
+      }).join('')
+    : '<div class="empty-note">' + (pendingAll.length ? 'Nobody waiting — all assigned.' : 'No guests waiting.') + '</div>';
+  $('#btn-random-guest').disabled = animating || !queueExhausted() || !pending.length || stockLeft() <= 0;
+
+  // stage: latest assignment big
+  const stage = $('#gift-stage');
+  const last = S.gifts.length ? S.gifts[S.gifts.length - 1] : null;
+  if (last) {
+    stage.innerHTML =
+      '<div class="g-name">' + esc(last.name) + '</div>' +
+      '<div style="font-size:26px;color:var(--muted);">▼ receives ▼</div>' +
+      '<div class="g-card">' + esc(cardLabel(last.cardId)) + '</div>' +
+      '<div class="g-note">' + (last.walkNote ? esc(last.walkNote) : (last.rankChosen ? ordinal(last.rankChosen) + ' choice — straight from their ranking.' : '')) + '</div>' +
+      (pending.length ? '<div class="g-note" style="margin-top:14px;">Tap the next guest on the left, or hit 🎲 Random.</div>' : '');
+  } else {
+    stage.innerHTML = '<div class="empty-note">Tap a guest\'s name (or 🎲 Random) to give them their highest-ranked card that is still in stock.</div>';
+  }
+
+  // stock
+  $('#gift-stock').innerHTML = CONFIG.giftcards.map(g => {
+    const left = stock(g.id);
+    return '<div class="stock-row' + (left ? '' : ' out') + '" data-card="' + g.id + '" data-left="' + left + '">' +
+      '<span class="s-label">' + esc(g.label) + (g.qty > 1 ? ' <span style="color:var(--faint);font-size:13px;">(×' + g.qty + ')</span>' : '') + '</span>' +
+      '<span class="s-left">' + left + ' left</span></div>';
+  }).join('');
+
+  // assigned list
+  $('#g-assigned-count').textContent = S.gifts.length;
+  $('#gift-assigned').innerHTML = S.gifts.length
+    ? S.gifts.map(g2 =>
+        '<div class="g-row" data-gift-norm="' + esc(g2.norm) + '" data-card="' + g2.cardId + '">' +
+        '<span class="g-who">' + esc(g2.name) + '</span>' +
+        '<span class="g-what">' + esc(cardLabel(g2.cardId)) + (g2.walkNote ? '<span class="g-walk">' + esc(g2.walkNote) + '</span>' : '') + '</span></div>'
+      ).join('')
+    : '<div class="empty-note">Nothing assigned yet.</div>';
+}
+
+/* ------------------------------- Summary ------------------------------- */
+function renderSummary() {
+  const done = resolvedSlotKeys();
+  const prizeRows = S.drawOrder ? S.drawOrder.map((s, i) => {
+    const rec = done[s.prizeId + '#' + s.slot];
+    const p = prizeById[s.prizeId];
+    const tag = p.qty > 1 ? ' <span style="color:var(--blue);font-size:13px;">draw ' + s.slot + ' of ' + p.qty + '</span>' : '';
+    if (rec && rec.winner) {
+      return '<div class="sum-item"><span class="s-prize">' + esc(p.name) + tag + '</span><span class="s-who">' + esc(rec.winner) + '</span></div>';
+    }
+    return '<div class="sum-item undrawn"><span class="s-prize">' + esc(p.name) + tag + '</span><span class="s-who">' + (rec && rec.skipped ? 'undrawn' : 'not drawn yet') + '</span></div>';
+  }) : [];
+  $('#sum-prizes').innerHTML = prizeRows.length ? prizeRows.join('') : '<div class="empty-note">Nothing drawn yet.</div>';
+
+  const undrawn = S.drawOrder ? S.drawOrder.filter(s => {
+    const rec = done[s.prizeId + '#' + s.slot];
+    return !rec || !rec.winner;
+  }) : [];
+  $('#sum-undrawn').innerHTML = undrawn.length
+    ? undrawn.map(s => '<div class="sum-item undrawn"><span class="s-prize">' + esc(prizeLabel(s.prizeId, s.slot)) + '</span><span class="s-who">' + (done[s.prizeId + '#' + s.slot] ? 'undrawn (no eligible supporters)' : 'not drawn yet') + '</span></div>').join('')
+    : '<div class="empty-note">None — everything was drawn. 🎉</div>';
+
+  const assigned = assignedNorms();
+  $('#sum-gifts').innerHTML = S.gifts.length
+    ? S.gifts.map(g => '<div class="sum-item"><span class="s-prize">' + esc(g.name) + (g.walkNote ? ' <span style="font-size:13px;color:var(--muted);">(' + esc(g.walkNote) + ')</span>' : '') + '</span><span class="s-who">' + esc(cardLabel(g.cardId)) + '</span></div>').join('')
+    : '<div class="empty-note">No cards given yet.</div>';
+
+  const noCard = nonWinners().filter(e => !assigned[e.norm]);
+  $('#sum-nocard').innerHTML = noCard.length
+    ? noCard.map(e => '<div class="sum-item undrawn"><span class="s-prize">' + esc(e.name) + '</span><span class="s-who">no card</span></div>').join('')
+    : '<div class="empty-note">' + (nonWinners().length ? 'Everyone got a card. 🎉' : 'No non-winners (or nothing loaded).') + '</div>';
+}
+
+/* ============================ Event wiring ============================ */
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-action]');
+  if (!t) return;
+  const a = t.dataset.action;
+  if (animating && ['draw','skip','assign','random-guest','undo','reset','refresh','import','phase'].indexOf(a) >= 0) {
+    toast('One moment — the draw is revealing…');
+    return;
+  }
+  if (a === 'phase') goPhase(t.dataset.phase);
+  else if (a === 'draw') doDraw();
+  else if (a === 'skip') skipSlot();
+  else if (a === 'assign') assignTo(t.dataset.norm);
+  else if (a === 'random-guest') randomGuest();
+  else if (a === 'undo') undo();
+  else if (a === 'reset') resetAll();
+  else if (a === 'refresh') refreshFromBackend();
+  else if (a === 'import') openImport();
+});
+
+// space = primary action of the current phase (draw / random guest)
+document.addEventListener('keydown', ev => {
+  if (ev.code !== 'Space' && ev.key !== ' ') return;
+  const tag = ev.target && ev.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (ev.target && ev.target.isContentEditable)) return;
+  if (!$('#import-modal').hidden || !$('#confirm-modal').hidden) return;
+  ev.preventDefault();
+  if (S.phase === 'prizes') {
+    const slot = currentSlot();
+    if (!slot) return;
+    if (eligiblePool(slot.prizeId).length) doDraw();
+    else skipSlot();
+  } else if (S.phase === 'gifts') {
+    randomGuest();
+  }
+});
+
+// modal wiring (direct listeners; static DOM)
+$('#btn-import-cancel').addEventListener('click', closeImport);
+$('#btn-import-load').addEventListener('click', doImportLoad);
+$('#import-file').addEventListener('change', () => {
+  const f = $('#import-file').files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    $('#import-text').value = String(reader.result);
+    showImportMsg('Loaded ' + f.name + ' (' + f.size.toLocaleString() + ' bytes) into the box — press “Load entries”.', false);
+  };
+  reader.onerror = () => showImportMsg('Could not read that file.', true);
+  reader.readAsText(f);
+});
+$('#import-modal').addEventListener('click', ev => { if (ev.target === $('#import-modal')) closeImport(); });
+$('#btn-confirm-cancel').addEventListener('click', () => closeConfirm(false));
+$('#btn-confirm-ok').addEventListener('click', () => closeConfirm(true));
+$('#confirm-modal').addEventListener('click', ev => { if (ev.target === $('#confirm-modal')) closeConfirm(false); });
+
+/* ================================ Init ================================ */
+(function init() {
+  try {
+    const saved = loadSaved();
+    if (saved) {
+      S = saved.S;
+      H = Array.isArray(saved.H) ? saved.H : [];
+      lastSavedTs = saved.ts || 0;
+      if (!S.drawOrder && S.entries.length) S.drawOrder = computeDrawOrder();
+      renderAll();
+      toast('Saved drawing progress restored from this browser');
+    } else {
+      renderAll();
+    }
+  } catch (e) {
+    // never leave the host with a blank screen
+    document.getElementById('main').innerHTML =
+      '<div class="panel"><h2 style="color:var(--red);">Something went wrong starting the screen</h2>' +
+      '<p style="margin-top:8px;color:var(--muted);">' + esc(e && e.message ? e.message : e) + '</p>' +
+      '<p style="margin-top:8px;color:var(--muted);">Try reloading the page. If it persists, use Import JSON in a fresh browser tab.</p></div>';
+  }
+})();
+</script>
+</body>
+</html>
