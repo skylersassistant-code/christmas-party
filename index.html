@@ -382,7 +382,9 @@ const CONFIG = {
 /* ============================== Constants ============================== */
 const TICKETS_TOTAL = 10;
 const MAX_PER_PRIZE = 3;
-const LS_KEY = 'xmasParty.submitted.v2';
+const LS_KEY = 'xmasParty.submitted.v3';   // v3 = 2026-12-15 party reset; v2 test data auto-dropped on load
+// Permanent escape hatch: opening the page with ?reset=1 wipes this device's memory.
+if (new URLSearchParams(location.search).has('reset')) { try { localStorage.removeItem(LS_KEY); } catch (e) {} }
 const STEP_IDS = ['name', 'prizes', 'giftcards', 'submit'];
 const STEP_NAMES = ['Your name', 'Prizes', 'Gift cards', 'Submit'];
 

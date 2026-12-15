@@ -576,7 +576,9 @@ const CONFIG = {
 /* ============================== Constants ============================== */
 const TICKETS_TOTAL = 10;
 const MAX_PER_PRIZE = 3;
-const LS_KEY = ['cp', 'draw', 'state', 'v2'].join('.');
+const LS_KEY = ['cp', 'draw', 'state', 'v3'].join('.');   // v3 = 2026-12-15 party reset; v2 test data auto-dropped on load
+// Permanent escape hatch: opening the page with ?reset=1 wipes this device's state.
+if (new URLSearchParams(location.search).has('reset')) { try { localStorage.removeItem(LS_KEY); } catch (e) {} }
 const HIST_CAP = 25;           // undo snapshots kept (persisted too)
 const ROLL_MS = 1300;          // reveal animation: roll phase (<3s total)
 const REVEAL_MS = 650;         // reveal phase
